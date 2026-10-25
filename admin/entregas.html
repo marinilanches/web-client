@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Calculadora de Entregas • Lanches Marini</title>
+    <link rel="icon" type="image/png" href="../assets/admin-icon.png" />
+    <link rel="stylesheet" href="css/admin.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+      .calculadora-entregas {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .entregas-card {
+        padding: 24px;
+        margin-bottom: 20px;
+      }
+
+      .entregas-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .entregas-campo {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .entregas-campo label {
+        font-weight: 600;
+      }
+
+      .entregas-campo input,
+      .entregas-campo select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font: inherit;
+      }
+
+      .endereco-origem {
+        padding: 13px;
+        background: #f5f5f5;
+        border-radius: 8px;
+        line-height: 1.6;
+      }
+
+      .destino-wrapper {
+        position: relative;
+      }
+
+      #sugestoesEndereco {
+        position: absolute;
+        z-index: 1000;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        display: none;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-shadow: 0 6px 18px #00000015;
+        max-height: 260px;
+        overflow-y: auto;
+      }
+
+      .sugestao-endereco {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        border: 0;
+        border-bottom: 1px solid #eee;
+        background: white;
+        text-align: left;
+        cursor: pointer;
+        font: inherit;
+      }
+
+      .sugestao-endereco:hover {
+        background: #f5f5f5;
+      }
+
+      .sugestao-endereco small {
+        display: block;
+        margin-top: 4px;
+        color: #777;
+      }
+
+      .entregas-acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .entregas-resultados {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .resultado-item {
+        padding: 20px;
+        background: #f7f7f7;
+        border-radius: 12px;
+      }
+
+      .resultado-item .resultado-titulo {
+        color: #666;
+        font-size: 14px;
+      }
+
+      .resultado-item .resultado-valor {
+        display: block;
+        margin-top: 8px;
+        font-size: clamp(24px, 4vw, 34px);
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+
+      .resultado-preco .resultado-valor {
+        color: #198754;
+      }
+
+      #statusCalculo {
+        margin-top: 16px;
+        line-height: 1.6;
+      }
+
+      #mapaCalculadora {
+        height: 420px;
+        width: 100%;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #eee;
+      }
+
+      .entregas-observacao {
+        color: #666;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 700px) {
+        .entregas-grid,
+        .entregas-resultados {
+          grid-template-columns: 1fr;
+        }
+
+        .entregas-card {
+          padding: 16px;
+        }
+
+        #mapaCalculadora {
+          height: 320px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="layout">
+      <aside id="sidebar"></aside>
+
+      <main class="content">
+        <header id="header"></header>
+
+        <section class="dashboard calculadora-entregas">
+          <h1>Calculadora de Entregas</h1>
+
+          <p class="subtitle">
+            Consulte a distância pelas ruas e o preço estimado da entrega.
+          </p>
+
+          <section class="panel entregas-card">
+            <div class="panel-title">📍 Endereços</div>
+
+            <div class="entregas-grid">
+              <div class="entregas-campo">
+                <label>Local de coleta</label>
+
+                <div class="endereco-origem">
+                  <strong>LANCHES MARINI</strong><br />
+                  Av. Pio XII, 1090<br />
+                  Capivari - SP
+                </div>
+              </div>
+
+              <div class="entregas-campo">
+                <label for="modoTarifa">Tabela de preços</label>
+
+                <select id="modoTarifa">
+                  <option value="PROPRIA">Entrega própria</option>
+                  <option value="SOB_DEMANDA">Sob demanda</option>
+                </select>
+              </div>
+
+              <div
+                class="entregas-campo"
+                style="grid-column: 1 / -1"
+              >
+                <label for="enderecoDestino">Endereço de entrega</label>
+
+                <div class="destino-wrapper">
+                  <input
+                    type="text"
+                    id="enderecoDestino"
+                    placeholder="Digite a rua, número ou endereço do cliente"
+                    autocomplete="off"
+                  />
+
+                  <div id="sugestoesEndereco"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="entregas-acoes">
+              <button
+                type="button"
+                id="btnCalcularEntrega"
+                class="btn"
+              >
+                🔎 Calcular entrega
+              </button>
+
+              <button
+                type="button"
+                id="btnLimparEntrega"
+                class="btn"
+              >
+                Limpar
+              </button>
+            </div>
+
+            <div
+              id="statusCalculo"
+              role="status"
+              aria-live="polite"
+            ></div>
+          </section>
+
+          <section class="panel entregas-card">
+            <div class="panel-title">📊 Resultado da consulta</div>
+
+            <div class="entregas-resultados">
+              <div class="resultado-item">
+                <span class="resultado-titulo">Distância pelas ruas</span>
+                <strong
+                  id="resultadoDistancia"
+                  class="resultado-valor"
+                >—</strong>
+              </div>
+
+              <div class="resultado-item resultado-preco">
+                <span class="resultado-titulo">Preço estimado</span>
+                <strong
+                  id="resultadoPreco"
+                  class="resultado-valor"
+                >—</strong>
+              </div>
+            </div>
+
+            <p class="entregas-observacao" id="detalhesTarifa">
+              O preço será calculado usando a tabela de tarifas cadastrada
+              pelo administrador.
+            </p>
+          </section>
+
+          <section class="panel entregas-card">
+            <div class="panel-title">🗺️ Percurso da entrega</div>
+
+            <div id="mapaCalculadora"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="js/pages/entregas.js"></script>
+  </body>
+</html>

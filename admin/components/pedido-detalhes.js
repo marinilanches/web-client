@@ -3,7 +3,6 @@ import { abrirModal, fecharModal } from "./modal.js";
 import { toast } from "./toast.js";
 
 import {
-  atualizarEntregadorPedido,
   alterarStatus,
   cancelarPedido,
   excluirPedido,
@@ -11,8 +10,6 @@ import {
   ouvirSolicitacoesPedido,
   responderSolicitacaoAdmin,
 } from "../../js/services/orders.js";
-
-import { solicitarEntregador } from "../../js/services/bee-delivery.js";
 
 import { marcarSolicitacoesComoAbertas } from "../js/notificadorPedidos.js";
 
@@ -397,157 +394,6 @@ export function abrirDetalhesPedido(pedido) {
 
         </h3>
 
-
-
-
-
-        ${
-          pedido.entrega
-            ? `
-
-          <h3>
-
-            🚚 Bee Delivery
-
-          </h3>
-
-
-
-
-          <p>
-
-            <strong>
-
-            Status:
-
-            </strong>
-
-            <br>
-
-            ${pedido.entrega.statusDescricao || pedido.entrega.status || "-"}
-
-
-          </p>
-
-
-
-
-          <p>
-
-            <strong>
-
-            Código:
-
-            </strong>
-
-            <br>
-
-            ${pedido.entrega.id || "-"}
-
-
-          </p>
-
-
-
-
-          <p>
-
-            <strong>
-
-            Previsão:
-
-            </strong>
-
-            <br>
-
-
-            ${
-              pedido.entrega.previsaoMinutos
-                ? `${pedido.entrega.previsaoMinutos} min`
-                : "-"
-            }
-
-
-          </p>
-
-
-
-
-
-          <p>
-
-            <strong>
-
-            Entregador:
-
-            </strong>
-
-            <br>
-
-
-            ${pedido.entrega.entregador?.nome || "-"}
-
-
-          </p>
-
-
-
-
-          <p>
-
-            <strong>
-
-            Telefone:
-
-            </strong>
-
-            <br>
-
-
-            ${pedido.entrega.entregador?.telefone || "-"}
-
-
-          </p>
-
-
-
-
-
-          ${
-            pedido.entrega.trackingUrl
-              ? `
-
-            <p>
-
-              <a
-
-              href="${pedido.entrega.trackingUrl}"
-
-              target="_blank"
-
-              >
-
-              📍 Acompanhar entrega
-
-              </a>
-
-            </p>
-
-            `
-              : ""
-          }
-
-
-
-          `
-            : ""
-        }
-
-
-
-
-
-
         <p>
 
           <strong>
@@ -865,18 +711,6 @@ export function abrirDetalhesPedido(pedido) {
             : ""
         }
 
-        ${
-          pedido.tipo === "Delivery" && !pedido.entrega
-            ? `
-                <button
-                    class="btn btn-secondary"
-                    id="btnSolicitarEntregador">
-                    🚚 Solicitar entregador
-                </button>
-            `
-            : ""
-        }
-
         <button
           class="btn btn-secondary"
           id="btnImprimirComanda">
@@ -1033,36 +867,6 @@ export function abrirDetalhesPedido(pedido) {
         toast("Erro ao excluir pedido.");
       }
     });
-
-  document
-
-    .getElementById("btnSolicitarEntregador")
-
-    ?.addEventListener(
-      "click",
-
-      async () => {
-        try {
-          const resposta = await solicitarEntregador(pedido);
-
-          if (resposta.success) {
-            await atualizarEntregadorPedido(
-              pedido.id,
-
-              resposta.entrega,
-            );
-
-            toast("🚚 Entregador solicitado!");
-
-            fecharModal();
-          }
-        } catch (erro) {
-          console.error(erro);
-
-          toast("Erro ao solicitar entregador.");
-        }
-      },
-    );
 }
 
 async function enviarParaImpressora(pedido) {

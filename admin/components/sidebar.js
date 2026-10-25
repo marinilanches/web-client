@@ -24,6 +24,11 @@ export function carregarSidebar() {
     { href: "clientes.html", emoji: "👥", texto: "Clientes" },
     { href: "mesas.html", emoji: "🪑", texto: "Mesas" },
     { href: "taxas.html", emoji: "🚚", texto: "Taxas de Entrega" },
+    {
+      href: "entregas.html",
+      emoji: "🗺️",
+      texto: "Calculadora de Entregas",
+    },
     { href: "financeiro.html", emoji: "💰", texto: "Financeiro" },
     { href: "relatorios.html", emoji: "📈", texto: "Relatórios" },
     { href: "whatsapp.html", emoji: "📱", texto: "WhatsApp" },
@@ -31,7 +36,6 @@ export function carregarSidebar() {
     { href: "configuracoes.html", emoji: "⚙", texto: "Configurações" },
     { href: "adicionais.html", emoji: "➕", texto: "Adicionais" },
     { href: "ferramentas.html", emoji: "🛠", texto: "Ferramentas" },
-    { href: "integracoes.html", emoji: "🔗", texto: "Integrações" },
   ];
 
   const menuHtml = links
