@@ -1,3 +1,4 @@
+
 import { db } from "../../js/services/firebase.js";
 import {
   validarTempoEstimado,
@@ -156,6 +157,7 @@ function preencherFormulario(el, dados = {}) {
       },
     ];
   }
+
   const seguranca = dados.seguranca || {};
 
   el.nomeLoja.value = loja.nome || "";
@@ -170,6 +172,7 @@ function preencherFormulario(el, dados = {}) {
 
   el.delivery.checked = delivery.ativo ?? true;
   el.retirada.checked = delivery.retirada ?? true;
+
   el.tempoRetiradaMinimo.value =
     retirada.minimo ?? 20;
 
@@ -181,6 +184,7 @@ function preencherFormulario(el, dados = {}) {
 
   el.tempoEntregaMaximo.value =
     entrega.maximo ?? 130;
+
   if (delivery.taxaPorDistancia) {
     el.distancia.checked = true;
     el.bairro.checked = false;
@@ -193,6 +197,7 @@ function preencherFormulario(el, dados = {}) {
 
   el.registrarLogs.checked = seguranca.registrarLogs ?? true;
   el.backupAutomatico.checked = seguranca.backupAutomatico ?? true;
+
   console.log("Localização cadastrada:", {
     latitude: localizacao.latitude || null,
     longitude: localizacao.longitude || null,
@@ -231,17 +236,20 @@ function restaurarPadrao(el) {
       email: "",
       endereco: "",
     },
+
     funcionamento: {
       abertura: "",
       fechamento: "",
       statusManual: "AUTO",
     },
+
     delivery: {
       ativo: true,
       retirada: true,
       taxaPorDistancia: false,
       taxaPorBairro: true,
     },
+
     tempoEstimado: {
       retirada: {
         minimo: 20,
@@ -253,6 +261,7 @@ function restaurarPadrao(el) {
         maximo: 130,
       },
     },
+
     pagamentos: [
       {
         id: "pix",
@@ -275,6 +284,7 @@ function restaurarPadrao(el) {
         ativo: true,
       },
     ],
+
     seguranca: {
       registrarLogs: true,
       backupAutomatico: true,
@@ -318,14 +328,15 @@ function registrarEventos(el) {
     const confirmar = confirm(
       "Deseja restaurar os valores padrão do formulário?",
     );
+
     if (!confirmar) return;
 
     restaurarPadrao(el);
   });
+
   let pagamentos = [];
 
   el.btnAdicionarPagamento.addEventListener("click", () => {
-
     const nome = prompt("Nome da nova forma de pagamento:");
 
     if (!nome) return;
@@ -333,7 +344,6 @@ function registrarEventos(el) {
     pagamentos = obterPagamentos();
 
     pagamentos.push({
-
       id: nome
         .toLowerCase()
         .normalize("NFD")
@@ -341,18 +351,14 @@ function registrarEventos(el) {
         .replace(/\s+/g, "_"),
 
       nome,
-
-      ativo: true
-
+      ativo: true,
     });
 
     renderizarPagamentos(pagamentos);
-
   });
 }
 
 function renderizarPagamentos(pagamentos = []) {
-
   const lista = document.getElementById("listaPagamentos");
 
   if (!lista) return;
@@ -360,7 +366,6 @@ function renderizarPagamentos(pagamentos = []) {
   lista.innerHTML = "";
 
   pagamentos.forEach((pagamento, index) => {
-
     const linha = document.createElement("div");
 
     linha.className = "pagamento-item";
@@ -389,21 +394,16 @@ function renderizarPagamentos(pagamentos = []) {
       });
 
     lista.appendChild(linha);
-
   });
-
 }
 
 function obterPagamentos() {
-
   const lista = document.getElementById("listaPagamentos");
 
   return [...lista.querySelectorAll(".pagamento-item")].map((item) => {
-
     const checkbox = item.querySelector("input");
 
     return {
-
       id: item.textContent
         .replace("🗑", "")
         .trim()
@@ -416,19 +416,24 @@ function obterPagamentos() {
         .replace("🗑", "")
         .trim(),
 
-      ativo: checkbox.checked
-
+      ativo: checkbox.checked,
     };
-
   });
-
 }
 
 async function init() {
   const el = getElements();
+
   validarElementos(el);
   registrarEventos(el);
+
   await carregarConfiguracoes(el);
 }
 
-document.addEventListener("DOMContentLoaded", init);
+// Este módulo é carregado sob demanda pelo admin/js/app.js.
+// Quando a importação dinâmica termina, DOMContentLoaded pode já ter ocorrido.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init, { once: true });
+} else {
+  init();
+}
