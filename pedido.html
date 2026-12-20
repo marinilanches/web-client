@@ -219,7 +219,10 @@
 
     <script type="module">
       import { criarPedido } from "./js/services/orders.js";
-      import { buscarConfiguracoes } from "./js/services/config.js";
+      import {
+        buscarConfiguracoes,
+        obterConfiguracaoEntregaEfetiva,
+      } from "./js/services/config.js";
 
       import {
         obterEstimativaPorTipo,
@@ -939,51 +942,51 @@
         return R * c;
       }
 
-      function calcularTaxaPorDistancia(distanciaKm) {
-        const faixas =
-          configuracoesLoja?.delivery?.configuracaoEntrega?.faixas || [];
+      function calcularTaxaPorDistancia(distanciaKm, configuracao) {
+        const faixas = configuracao?.faixas || [];
 
-        for (const faixa of faixas) {
-          if (distanciaKm <= faixa.limiteKm) {
-            return faixa.taxa;
-          }
-        }
+        const faixasOrdenadas = [...faixas]
+          .map((faixa) => ({
+            limiteKm: Number(faixa.limiteKm),
+            taxa: Number(faixa.taxa),
+          }))
+          .filter(
+            (faixa) =>
+              Number.isFinite(faixa.limiteKm) &&
+              Number.isFinite(faixa.taxa) &&
+              faixa.limiteKm >= 0 &&
+              faixa.taxa >= 0,
+          )
+          .sort((a, b) => a.limiteKm - b.limiteKm);
 
-        return null;
+        const faixa = faixasOrdenadas.find(
+          (item) => distanciaKm <= item.limiteKm,
+        );
+
+        return faixa ? faixa.taxa : null;
       }
 
+      let numeroCalculoTaxa = 0;
+
       async function calcularTaxaEntregaAutomatica() {
-        if (calculandoTaxa) {
-          console.log("Cálculo já em andamento...");
-          return;
-        }
+        const idCalculo = ++numeroCalculoTaxa;
 
         calculandoTaxa = true;
 
+        // Captura os dados deste cálculo para não misturar endereços.
+        const latitude = latitudeCliente;
+        const longitude = longitudeCliente;
+
         try {
           console.log("== calcularTaxaEntregaAutomatica ==");
-
-          console.log({
-            latitudeCliente,
-            longitudeCliente,
-            numero: numeroEl.value,
-            bairro: bairroEl.value,
-            configuracao: configuracoesLoja?.delivery?.taxaPorDistancia,
-          });
 
           if (!configuracoesLoja?.delivery?.taxaPorDistancia) {
             console.log("Saiu: taxaPorDistancia desativada");
             return;
           }
 
-          if (latitudeCliente == null || longitudeCliente == null) {
-            console.error(
-              "Coordenadas inexistentes. Não é possível calcular entrega.",
-              {
-                latitudeCliente,
-                longitudeCliente,
-              },
-            );
+          if (latitude == null || longitude == null) {
+            if (idCalculo !== numeroCalculoTaxa) return;
 
             entregaDisponivel = false;
             taxaEntrega = 0;
@@ -993,9 +996,27 @@
 
           const loja = configuracoesLoja.localizacao;
 
+          if (
+            !Number.isFinite(Number(loja?.latitude)) ||
+            !Number.isFinite(Number(loja?.longitude))
+          ) {
+            throw new Error(
+              "A localização da loja não está configurada corretamente.",
+            );
+          }
+
+          // Obtém a modalidade vigente considerando a data atual em São Paulo.
+          const configuracao = obterConfiguracaoEntregaEfetiva(
+            configuracoesLoja.delivery || {},
+          );
+
+          const raioMaximo = Number(configuracao.raio ?? 7);
+
+          console.log("Configuração efetiva da entrega:", configuracao);
+
           const coordenadasDestino = {
-            latitude: latitudeCliente,
-            longitude: longitudeCliente,
+            latitude,
+            longitude,
           };
 
           const distancia = await calcularDistanciaBee({
@@ -1003,76 +1024,74 @@
               latitude: loja.latitude,
               longitude: loja.longitude,
             },
-            destino: {
-              latitude: latitudeCliente,
-              longitude: longitudeCliente,
-            },
+            destino: coordenadasDestino,
           });
 
-          distanciaEntrega = distancia;
+          // Uma consulta mais recente começou enquanto esta estava aguardando.
+          if (idCalculo !== numeroCalculoTaxa) return;
 
-          console.log("ENDEREÇO DIGITADO");
+          if (!Number.isFinite(Number(distancia))) {
+            throw new Error("Não foi possível calcular uma distância válida.");
+          }
 
-          console.log({
-            rua: ruaEl.value,
-            numero: numeroEl.value,
-            bairro: bairroEl.value,
-            latitudeCliente,
-            longitudeCliente,
-            distanciaEntrega,
-            taxaEntrega,
-          });
+          distanciaEntrega = Number(distancia);
 
-          console.log("DISTÂNCIA", distancia);
+          console.log("DISTÂNCIA", distanciaEntrega);
+          console.log("MODALIDADE", configuracao.modo);
+          console.log("ORIGEM DA CONFIGURAÇÃO", configuracao.origem);
+          console.table(configuracao.faixas);
 
-          console.log("FAIXAS");
-
-          console.table(configuracoesLoja.delivery.configuracaoEntrega.faixas);
-
-          if (distancia > configuracoesLoja.delivery.raioMaximoKm) {
-            console.warn("Fora da área de entrega:", distancia);
+          if (distanciaEntrega > raioMaximo) {
+            console.warn("Fora da área de entrega:", distanciaEntrega);
 
             entregaDisponivel = false;
             taxaEntrega = 0;
 
             recalcularTotal();
-
             return;
           }
 
-          const taxa = calcularTaxaPorDistancia(distancia);
-
-          console.log({
-            latitudeCliente,
-            longitudeCliente,
-            distancia,
-            taxa,
-          });
+          const taxa = calcularTaxaPorDistancia(distanciaEntrega, configuracao);
 
           if (taxa == null) {
-            console.warn("Não fazemos entrega nessa distância:", distancia);
+            console.warn(
+              "Não fazemos entrega nessa distância:",
+              distanciaEntrega,
+            );
 
             entregaDisponivel = false;
             taxaEntrega = 0;
 
             recalcularTotal();
-
             return;
           }
 
           taxaEntrega = Number(taxa);
-          entregaDisponivel = taxa != null;
+          entregaDisponivel = true;
 
           recalcularTotal();
 
           console.log({
             origem: loja,
             destino: coordenadasDestino,
-            distancia,
+            distancia: distanciaEntrega,
             taxa,
+            modalidade: configuracao.modo,
           });
+        } catch (erro) {
+          // Não deixa erros de cálculos antigos afetarem o cálculo atual.
+          if (idCalculo !== numeroCalculoTaxa) return;
+
+          console.error("Erro ao calcular taxa de entrega:", erro);
+
+          entregaDisponivel = false;
+          taxaEntrega = 0;
+
+          recalcularTotal();
         } finally {
-          calculandoTaxa = false;
+          if (idCalculo === numeroCalculoTaxa) {
+            calculandoTaxa = false;
+          }
         }
       }
 
@@ -1629,6 +1648,19 @@
           await garantirClienteAuth();
 
           configuracoesLoja = await buscarConfiguracoes();
+
+          if (configuracoesLoja?.delivery) {
+            const configuracaoEfetiva = obterConfiguracaoEntregaEfetiva(
+              configuracoesLoja.delivery,
+            );
+
+            console.log("Modalidade de entrega vigente:", {
+              modo: configuracaoEfetiva.modo,
+              origem: configuracaoEfetiva.origem,
+              data: configuracaoEfetiva.data,
+              dia: configuracaoEfetiva.dia,
+            });
+          } 
 
           aplicarPagamentos();
           aplicarConfiguracoesLoja();

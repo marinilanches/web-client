@@ -1,0 +1,185 @@
+
+/* =========================================
+   CONFIGURAÇÃO DE TAXAS — PROGRAMAÇÃO
+========================================= */
+
+.taxas-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.taxas-page .taxas-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.taxas-page .taxas-programacao-card {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: 24px;
+  margin: 20px 0;
+  box-sizing: border-box;
+}
+
+.taxas-programacao-card .programacao-semanal-header h2,
+.taxas-programacao-card .substituicao-diaria-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.taxas-programacao-card .programacao-descricao,
+.taxas-programacao-card .substituicao-descricao {
+  margin: 8px 0 20px;
+  color: #777;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.taxas-programacao-card .programacao-dias {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    width: 100%;
+    margin: 22px 0;
+}
+
+.taxas-programacao-card .programacao-dia {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  background: #f8f9fa;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.taxas-programacao-card .programacao-dia label {
+  display: block;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.taxas-programacao-card .programacao-dia select,
+.taxas-programacao-card #modoSubstituicaoDiaria {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.taxas-programacao-card .programacao-acoes {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.taxas-programacao-card .programacao-acoes .btn,
+.taxas-programacao-card .substituicao-acoes .btn {
+  min-height: 44px;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.taxas-programacao-card .substituicao-diaria {
+  margin-top: 28px;
+  padding-top: 25px;
+  border-top: 1px solid #e8e8e8;
+}
+
+.taxas-programacao-card #statusSubstituicaoDiaria {
+  margin: 12px 0 20px;
+  padding: 13px 15px;
+  background: #f8f9fa;
+  border: 1px solid #e8e8e8;
+  border-radius: 9px;
+  color: #666;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.taxas-programacao-card .substituicao-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.taxas-programacao-card .substituicao-campo label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.taxas-programacao-card .substituicao-acoes {
+  display: flex;
+  align-items: center;
+  margin-top: 16px;
+}
+
+@media (max-width: 800px) {
+  .taxas-programacao-card {
+    padding: 20px;
+  }
+
+  .taxas-programacao-card .programacao-dias {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  .taxas-programacao-card {
+    padding: 16px;
+  }
+
+  .taxas-programacao-card .programacao-dias {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .taxas-programacao-card .programacao-dia {
+    padding: 12px;
+  }
+
+  .taxas-programacao-card .programacao-acoes,
+  .taxas-programacao-card .substituicao-acoes {
+    width: 100%;
+  }
+
+  .taxas-programacao-card .programacao-acoes .btn,
+  .taxas-programacao-card .substituicao-acoes .btn {
+    width: 100%;
+  }
+
+  .taxas-programacao-card .substituicao-campo {
+    max-width: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .taxas-programacao-card .programacao-dias {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

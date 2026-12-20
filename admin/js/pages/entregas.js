@@ -5,6 +5,10 @@ import {
   getDoc,
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
+import {
+  obterModoEntregaEfetivo,
+} from "../../../js/services/config.js";
+
 // Coordenadas utilizadas pelo sistema atual do Lanches Marini.
 const ORIGEM = {
   latitude: -23.000761054962886,
@@ -135,20 +139,31 @@ async function carregarConfiguracoes() {
   }
 
   const dados = snap.data();
+
   configuracaoDelivery = dados.delivery || {};
 
-  const modoSalvo = configuracaoDelivery.modoEntrega;
+  // Define apenas a seleção inicial da calculadora.
+  const modoInicial = obterModoEntregaEfetivo(configuracaoDelivery);
 
-  if (modoSalvo === "PROPRIA" || modoSalvo === "SOB_DEMANDA") {
-    modoTarifaEl.value = modoSalvo;
-  }
+  modoTarifaEl.value = modoInicial;
 
   const configuracao = obterConfiguracaoTarifa();
 
+  console.log("Modalidade inicial da calculadora:", {
+    modo: modoInicial,
+    configuracao,
+  });
+
   if (!Array.isArray(configuracao.faixas) || !configuracao.faixas.length) {
     definirStatus(
-      "A tabela selecionada ainda não possui faixas de preço cadastradas.",
-      true
+      "A tabela da modalidade selecionada ainda não possui faixas de preço cadastradas.",
+      true,
+    );
+  } else {
+    definirStatus(
+      `Calculadora iniciada com a modalidade ${
+        modoInicial === "PROPRIA" ? "Entrega própria" : "Sob demanda"
+      }.`,
     );
   }
 }

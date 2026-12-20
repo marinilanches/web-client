@@ -7108,3 +7108,76 @@ aside.collapsed ~ .content{
     transform:translateX(24px);
 
 }
+
+/* =========================================
+   TAXAS — ORGANIZAÇÃO DO LAYOUT
+========================================= */
+
+.taxas-page .toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    gap: 20px;
+}
+
+/* Painel de programação semanal */
+.taxas-page #painelProgramacaoEntrega {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    order: 1;
+}
+
+/* Botão geral de salvar */
+.taxas-page .toolbar > #btnSalvar {
+    width: 100%;
+    max-width: none;
+    min-height: 50px;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    order: 2;
+}
+
+/* Grade dos sete dias */
+.taxas-page .programacao-dias {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+.taxas-page .programacao-dia {
+    min-width: 0;
+}
+
+.taxas-page .programacao-dia label {
+    overflow-wrap: anywhere;
+}
+
+.taxas-page .programacao-dia select {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Responsividade */
+@media (max-width: 1000px) {
+    .taxas-page .programacao-dias {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .taxas-page .programacao-dias {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 360px) {
+    .taxas-page .programacao-dias {
+        grid-template-columns: 1fr;
+    }
+}
