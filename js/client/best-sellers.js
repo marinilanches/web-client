@@ -1,3 +1,4 @@
+
 import { aguardarProdutosIniciais } from "../services/products-client.js";
 
 /* ==========================================================
@@ -22,12 +23,12 @@ function ordenarMaisPedidos(a, b) {
   const vendasA = Number(a.vendas || 0);
   const vendasB = Number(b.vendas || 0);
 
-  // maior vendas primeiro
+  // Maior número de vendas primeiro
   if (vendasB !== vendasA) {
     return vendasB - vendasA;
   }
 
-  // empate -> ordem alfabética por nome
+  // Empate: ordem alfabética por nome
   const nomeA = String(a.nome || "").toLowerCase();
   const nomeB = String(b.nome || "").toLowerCase();
 
@@ -36,13 +37,18 @@ function ordenarMaisPedidos(a, b) {
 
 export async function carregarMaisPedidos() {
   const container = document.getElementById("produtosMaisPedidos");
-  container.setAttribute("aria-busy", "true");
+
+  // Verifica a existência antes de acessar o elemento
   if (!container) return;
+
+  container.setAttribute("aria-busy", "true");
 
   try {
     const resultado = await aguardarProdutosIniciais();
 
-    if (resultado.error) throw resultado.error;
+    if (resultado.error) {
+      throw resultado.error;
+    }
 
     const produtos = resultado.produtos.map((produto) => ({
       ...produto,
@@ -56,7 +62,6 @@ export async function carregarMaisPedidos() {
           Ainda não existem produtos cadastrados.
         </p>
       `;
-      container.setAttribute("aria-busy", "false");
       return;
     }
 
@@ -97,7 +102,6 @@ export async function carregarMaisPedidos() {
         `).join("")}
       </div>
     `;
-    container.setAttribute("aria-busy", "false");
   } catch (error) {
     console.error("Erro ao carregar produtos populares:", error);
 
@@ -106,5 +110,8 @@ export async function carregarMaisPedidos() {
         Erro ao carregar produtos populares.
       </p>
     `;
+  } finally {
+    // Libera o estado de carregamento em qualquer resultado
+    container.setAttribute("aria-busy", "false");
   }
 }

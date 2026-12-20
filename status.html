@@ -24,7 +24,13 @@
           <div class="card-body p-4">
             <div class="d-flex align-items-center gap-3">
               <div class="store-logo">
-                <img src="./assets/avatar.webp" alt="Logo do restaurante" width="64" height="64" decoding="async" />
+                <img
+                  src="./assets/avatar.webp"
+                  alt="Logo do restaurante"
+                  width="64"
+                  height="64"
+                  decoding="async"
+                />
               </div>
 
               <div>
@@ -1249,12 +1255,9 @@
         const params = new URLSearchParams(window.location.search);
         const pedidoId = params.get("id");
 
-        await garantirClienteAuth();
+        const usuario = await garantirClienteAuth();
 
-        console.log(
-          "[DEBUG STATUS] UID Firebase:",
-          (await garantirClienteAuth()).uid,
-        );
+        console.log("[DEBUG STATUS] UID Firebase:", usuario.uid);
 
         console.log(
           "[DEBUG STATUS] clienteId local:",
@@ -1291,6 +1294,7 @@
 
           ouvirSolicitacoesPedido(pedidoId, (solicitacoes) => {
             solicitacoesAtual = solicitacoes;
+
             if (pedidoAtualEmTela?.id === pedidoId) {
               renderSolicitacoes(pedidoAtualEmTela);
             }
@@ -1328,6 +1332,9 @@
       </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      defer
+    ></script>
   </body>
 </html>
