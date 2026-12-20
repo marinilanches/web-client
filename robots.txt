@@ -1,7 +1,4 @@
-
 User-agent: *
 Allow: /
-
-Disallow: /admin/
-
+Disallow: /artifacts/
 Sitemap: https://marinilanches.vercel.app/sitemap.xml

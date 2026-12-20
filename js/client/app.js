@@ -127,7 +127,7 @@ function atualizarInterfaceLoja(config = {}) {
   const statusEl = document.getElementById("status");
   const finalizarBtn = document.getElementById("finalizarBtn");
   const finalizarBtnMobile = document.getElementById("finalizarBtnMobile");
-  const tituloLoja = document.querySelector(".topbar h2");
+  const tituloLoja = document.querySelector(".topbar h1");
 
   const nomeLoja = config?.loja?.nome?.trim() || "Lanches Marini";
   const funcionamento = config?.funcionamento || {};
