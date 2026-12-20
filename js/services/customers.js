@@ -1,10 +1,6 @@
 import { db, auth } from "./firebase.js";
-import { getApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
-import {
-  getMessaging,
-  getToken,
-} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-messaging.js";
-
+import { garantirClienteAuth } from "./customer-auth.js";
+export { garantirClienteAuth } from "./customer-auth.js";
 import {
   doc,
   getDoc,
@@ -18,7 +14,6 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
-import { signInAnonymously } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
 /* ==========================================================
    AUTH CLIENTE
@@ -36,44 +31,6 @@ function gerarClienteId() {
 
 export function obterClienteIdLocal() {
   return localStorage.getItem(CLIENTE_ID_STORAGE_KEY);
-}
-
-export async function garantirClienteAuth() {
-  const usuarioAtual = auth.currentUser;
-
-  /*
-   * Nunca criar uma sessão anônima dentro do painel administrativo.
-   * O painel deve permanecer autenticado com a conta admin.
-   */
-  const caminhoAtual = window.location.pathname || "";
-
-  const estaNoAdmin =
-    caminhoAtual === "/admin" || caminhoAtual.startsWith("/admin/");
-
-  if (estaNoAdmin) {
-    if (!usuarioAtual) {
-      throw new Error("CLIENTE_AUTH_BLOQUEADO_NO_ADMIN");
-    }
-
-    const tokenResult = await usuarioAtual.getIdTokenResult();
-
-    if (tokenResult.claims.admin === true) {
-      throw new Error("CLIENTE_AUTH_CHAMADO_COM_USUARIO_ADMIN");
-    }
-
-    throw new Error("USUARIO_CLIENTE_INVALIDO_NO_ADMIN");
-  }
-
-  /*
-   * Fora do painel, mantém o comportamento normal do cliente.
-   */
-  if (usuarioAtual) {
-    return usuarioAtual;
-  }
-
-  const resultado = await signInAnonymously(auth);
-
-  return resultado.user;
 }
 
 export async function garantirIdentidadeCliente() {
@@ -306,6 +263,11 @@ export async function registrarNotificacoesCliente() {
     );
 
     await navigator.serviceWorker.ready;
+
+    const [{ getApp }, { getMessaging, getToken }] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/12.19.0/firebase-messaging.js"),
+    ]);
 
     const messaging = getMessaging(getApp());
     const token = await getToken(messaging, {

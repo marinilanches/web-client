@@ -1,9 +1,4 @@
-import {
-  collection,
-  getDocs
-} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-
-import { db } from "../services/firebase.js";
+import { aguardarProdutosIniciais } from "../services/products-client.js";
 
 /* ==========================================================
    MESA FÁCIL
@@ -44,26 +39,15 @@ export async function carregarMaisPedidos() {
   if (!container) return;
 
   try {
-    const produtosRef = collection(db, "produtos");
-    const snapshot = await getDocs(produtosRef);
+    const resultado = await aguardarProdutosIniciais();
 
-    const produtos = [];
+    if (resultado.error) throw resultado.error;
 
-    snapshot.forEach((docItem) => {
-      const produto = {
-        id: docItem.id,
-        ...docItem.data()
-      };
-
-      // ignora produtos inativos
-      if (produto.ativo === false) return;
-
-      produtos.push({
-        ...produto,
-        vendas: Number(produto.vendas || 0),
-        preco: Number(produto.preco || 0)
-      });
-    });
+    const produtos = resultado.produtos.map((produto) => ({
+      ...produto,
+      vendas: Number(produto.vendas || 0),
+      preco: Number(produto.preco || 0),
+    }));
 
     if (!produtos.length) {
       container.innerHTML = `

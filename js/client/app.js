@@ -1,19 +1,8 @@
-import { db, auth } from "../services/firebase.js";
-import {
-  doc,
-  getDoc,
-  collection,
-  getDocs,
-} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { db } from "../services/firebase.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
-import { loadProducts } from "../services/products.js";
-import { iniciarCarrinho } from "./cart.js";
-import { iniciarCheckout } from "./checkout.js";
-import { carregarMaisPedidos } from "./best-sellers.js";
-import { carregarPromocoes } from "./promocoes.js";
-import { iniciarPedidosCliente } from "./orders-client.js";
-import { iniciarCliente } from "./customer.js";
-import { garantirClienteAuth } from "../services/customers.js";
+import { loadProducts } from "../services/products-client.js";
+import { garantirClienteAuth } from "../services/customer-auth.js";
 import { isStoreOpen } from "../services/store-hours.js";
 import {
   calcularHorarioFinalEstimativa,
@@ -127,7 +116,7 @@ function atualizarInterfaceLoja(config = {}) {
   const statusEl = document.getElementById("status");
   const finalizarBtn = document.getElementById("finalizarBtn");
   const finalizarBtnMobile = document.getElementById("finalizarBtnMobile");
-  const tituloLoja = document.querySelector(".topbar h1");
+  const tituloLoja = document.querySelector(".topbar .store-title");
 
   const nomeLoja = config?.loja?.nome?.trim() || "Lanches Marini";
   const funcionamento = config?.funcionamento || {};
@@ -220,38 +209,8 @@ function atualizarInterfaceLoja(config = {}) {
 
 async function carregarConfiguracoesLoja() {
   try {
-    const usuario = auth.currentUser;
-
-    console.log("[FIRESTORE DEBUG] currentUser:", {
-      uid: usuario?.uid ?? null,
-      isAnonymous: usuario?.isAnonymous ?? null,
-      email: usuario?.email ?? null,
-    });
-
-    if (usuario) {
-      const tokenResult = await usuario.getIdTokenResult();
-
-      console.log("[FIRESTORE DEBUG] token:", {
-        uid: tokenResult.claims.user_id ?? usuario.uid,
-        signInProvider:
-          tokenResult.signInProvider ??
-          tokenResult.claims.firebase?.sign_in_provider ??
-          null,
-        claims: tokenResult.claims,
-      });
-    }
-
     const ref = doc(db, CONFIG_COLLECTION, CONFIG_DOC_ID);
-
-    const testeProdutos = await getDocs(collection(db, "produtos"));
-
-    console.log("[FIRESTORE TESTE] produtos:", testeProdutos.size);
-
-    console.log("[FIRESTORE DEBUG] tentando ler:", "configuracoes/geral");
-
     const snap = await getDoc(ref);
-
-    console.log("[FIRESTORE DEBUG] leitura OK:", snap.exists());
 
     if (!snap.exists()) {
       console.warn("Documento configuracoes/geral não encontrado.");
@@ -259,20 +218,93 @@ async function carregarConfiguracoesLoja() {
       return;
     }
 
-    const config = snap.data();
-
-    atualizarInterfaceLoja(config);
-
-    console.log("Configurações carregadas:", config);
+    atualizarInterfaceLoja(snap.data());
   } catch (error) {
-    console.error("[FIRESTORE DEBUG] ERRO COMPLETO:", error);
-
-    console.error("[FIRESTORE DEBUG] code:", error?.code);
-
-    console.error("[FIRESTORE DEBUG] message:", error?.message);
-
+    console.error("Erro ao carregar configurações da loja:", error);
     atualizarInterfaceLoja({});
   }
+}
+
+/* ==========================================================
+   CARREGAMENTO SOB DEMANDA
+========================================================== */
+
+function carregarAoAproximar(elemento, carregar) {
+  if (!elemento) return;
+
+  const executar = () => {
+    Promise.resolve()
+      .then(carregar)
+      .catch((error) => {
+        console.error("Erro ao carregar funcionalidade sob demanda:", error);
+      });
+  };
+
+  if (!("IntersectionObserver" in window)) {
+    executar();
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+
+      observer.disconnect();
+      executar();
+    },
+    { rootMargin: "600px 0px" },
+  );
+
+  observer.observe(elemento);
+}
+
+function prepararCarregamentoSobDemanda() {
+  const modalCliente = document.getElementById("clienteModal");
+  let inicializacaoClientePromise = null;
+
+  if (modalCliente) {
+    modalCliente.addEventListener("show.bs.modal", async () => {
+      if (modalCliente.dataset.inicializado === "true") return;
+      if (inicializacaoClientePromise) return inicializacaoClientePromise;
+
+      inicializacaoClientePromise = (async () => {
+        try {
+          const { iniciarCliente } = await import("./customer.js");
+          await iniciarCliente();
+          modalCliente.dataset.inicializado = "true";
+        } catch (error) {
+          inicializacaoClientePromise = null;
+          console.error("Erro ao inicializar os dados do cliente:", error);
+        }
+      })();
+
+      return inicializacaoClientePromise;
+    });
+  }
+
+  carregarAoAproximar(
+    document.getElementById("produtosMaisPedidos"),
+    async () => {
+      const { carregarMaisPedidos } = await import("./best-sellers.js");
+      await carregarMaisPedidos();
+    },
+  );
+
+  carregarAoAproximar(
+    document.getElementById("promocoesSection"),
+    async () => {
+      const { carregarPromocoes } = await import("./promocoes.js");
+      await carregarPromocoes();
+    },
+  );
+
+  carregarAoAproximar(
+    document.getElementById("meusPedidosSection"),
+    async () => {
+      const { iniciarPedidosCliente } = await import("./orders-client.js");
+      await iniciarPedidosCliente();
+    },
+  );
 }
 
 /* ==========================================================
@@ -283,21 +315,12 @@ window.addEventListener("DOMContentLoaded", async () => {
   try {
     await garantirClienteAuth();
 
-    await iniciarCliente();
+    await Promise.all([carregarConfiguracoesLoja(), loadProducts()]);
 
-    await carregarConfiguracoesLoja();
-
-    await loadProducts();
-
+    const { iniciarCarrinho } = await import("./cart.js");
     iniciarCarrinho();
 
-    iniciarCheckout();
-
-    await carregarMaisPedidos();
-
-    await carregarPromocoes();
-
-    await iniciarPedidosCliente();
+    prepararCarregamentoSobDemanda();
   } catch (error) {
     console.error("Erro ao iniciar app do cliente:", error);
   }

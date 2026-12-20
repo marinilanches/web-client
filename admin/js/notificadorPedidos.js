@@ -337,61 +337,8 @@ export function marcarSolicitacoesComoAbertas(ids) {
 ========================================================== */
 
 authPronto.then(async (user) => {
-  console.log("[Mesa Fácil] Autenticação pronta. Usuário:", {
-    uid: user?.uid ?? null,
-    email: user?.email ?? null,
-  });
-
   if (!user) {
-    console.warn(
-      "[Mesa Fácil] Nenhum usuário autenticado. Notificadores não iniciados.",
-    );
-
     return;
-  }
-
-  const tokenResult = await user.getIdTokenResult(true);
-
-  console.log("[AUTH DEBUG COMPLETO]", {
-    uid: user.uid,
-    email: user.email,
-    emailVerified: user.emailVerified,
-    claims: tokenResult.claims,
-    token: (await user.getIdToken()).slice(0, 30) + "...",
-  });
-
-  console.log("[AUTH DEBUG] Claims:", tokenResult.claims);
-
-  try {
-    const teste = await getDocs(query(collection(db, "configuracoes")));
-
-    console.log("[FIRESTORE TESTE ADMIN] OK:", teste.size);
-  } catch (erro) {
-    console.error("[FIRESTORE TESTE ADMIN] ERRO:", erro);
-  }
-
-  try {
-    const testePedidos = await getDocs(query(collection(db, "pedidos")));
-
-    console.log("[FIRESTORE TESTE PEDIDOS ADMIN] OK:", testePedidos.size);
-  } catch (erro) {
-    console.error("[FIRESTORE TESTE PEDIDOS ADMIN] ERRO:", erro);
-  }
-
-  try {
-    const testeSolicitacoes = await getDocs(
-      query(
-        collectionGroup(db, "solicitacoes"),
-        where("status", "==", "PENDENTE"),
-      ),
-    );
-
-    console.log(
-      "[FIRESTORE TESTE SOLICITACOES ADMIN] OK:",
-      testeSolicitacoes.size,
-    );
-  } catch (erro) {
-    console.error("[FIRESTORE TESTE SOLICITACOES ADMIN] ERRO:", erro);
   }
 
   await configurarNotificacoesPush();

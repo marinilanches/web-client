@@ -32,14 +32,6 @@ export const authPronto = new Promise((resolve) => {
   const unsubscribe = onAuthStateChanged(
     auth,
     (user) => {
-      console.log(
-        "[AUTH PRONTO] Estado inicial restaurado:",
-        {
-          uid: user?.uid ?? null,
-          email: user?.email ?? null,
-        }
-      );
-
       if (!authInicializado) {
         authInicializado = true;
 

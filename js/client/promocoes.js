@@ -147,8 +147,6 @@ export async function carregarPromocoes() {
       }),
     );
 
-    window.promocoesTeste = promocoes;
-
     if (!promocoes.length) {
       container.innerHTML = `
         <div class="col-12">
@@ -162,10 +160,6 @@ export async function carregarPromocoes() {
       return;
     }
 
-    promocoes.forEach((promo) => {
-      console.log("PROMOÇÃO FIREBASE:", promo);
-    });
-
     container.innerHTML = promocoes
       .map(
         (promo) => `
@@ -177,10 +171,15 @@ export async function carregarPromocoes() {
   ${
     promo.imagem
       ? `
-    <img
-      class="product-thumb"
-      src="${promo.imagem}"
-    >
+    <div class="product-thumb-wrap">
+      <img
+        class="product-thumb"
+        src="${promo.imagem}"
+        alt="Imagem da promoção"
+        loading="lazy"
+        decoding="async"
+      >
+    </div>
     `
       : ""
   }
