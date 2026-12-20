@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pt-BR">
 
@@ -5,10 +6,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>Login Admin - Mesa Fácil</title>
+  <title>Login Administrativo | Mesa Fácil</title>
+
+  <meta name="robots" content="noindex, nofollow" />
 
   <link rel="icon" type="image/png" href="/assets/admin-icon.png" />
-
   <link rel="stylesheet" href="/css/login.css" />
 
   <style>
@@ -19,7 +21,9 @@
 </head>
 
 <body class="verificando-sessao">
+
   <div class="login-card">
+
     <div class="login-logo">
       <img src="/assets/admin-icon.png" alt="Logo do restaurante" />
     </div>
@@ -31,20 +35,38 @@
     </p>
 
     <form id="loginForm" class="login-form">
+
       <div>
         <label for="email">E-mail</label>
-        <input type="text" id="email" required />
+
+        <input
+          type="email"
+          id="email"
+          name="email"
+          autocomplete="username"
+          required
+        />
       </div>
 
       <div>
         <label for="password">Senha</label>
-        <input id="password" type="password" placeholder="Digite sua senha" required />
+
+        <input
+          id="password"
+          name="password"
+          type="password"
+          placeholder="Digite sua senha"
+          autocomplete="current-password"
+          required
+        />
       </div>
 
       <button type="submit" class="login-btn">
         Entrar
       </button>
+
     </form>
+
   </div>
 
   <script type="module">
@@ -71,8 +93,7 @@
       const email = emailEl.value.trim();
       const password = passwordEl.value;
 
-      if (!email || !password) {
-        alert("Preencha e-mail e senha.");
+      if (!form.reportValidity()) {
         return;
       }
 
@@ -85,6 +106,7 @@
         await login(email, password);
 
         window.location.replace("/admin/index.html");
+
       } catch (erro) {
         console.error("Erro no login:", erro);
 
@@ -99,6 +121,6 @@
       }
     });
   </script>
-</body>
 
+</body>
 </html>
