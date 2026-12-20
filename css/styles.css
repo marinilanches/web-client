@@ -1131,3 +1131,42 @@ font-weight:900;
     border-radius:20px;
     box-shadow:var(--mf-shadow-sm);
 }
+
+/* ==========================================================
+   PLACEHOLDERS — MAIS PEDIDOS
+========================================================== */
+
+.best-sellers-placeholder {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.best-seller-skeleton {
+  min-height: 112px;
+  border-radius: 1.35rem;
+  background: linear-gradient(
+    90deg,
+    #f1f2f5 25%,
+    #e8eaf0 50%,
+    #f1f2f5 75%
+  );
+  background-size: 200% 100%;
+  animation: bestSellerLoading 1.5s ease-in-out infinite;
+}
+
+@keyframes bestSellerLoading {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .best-seller-skeleton {
+    animation: none;
+  }
+}

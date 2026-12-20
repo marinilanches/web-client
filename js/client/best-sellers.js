@@ -36,6 +36,7 @@ function ordenarMaisPedidos(a, b) {
 
 export async function carregarMaisPedidos() {
   const container = document.getElementById("produtosMaisPedidos");
+  container.setAttribute("aria-busy", "true");
   if (!container) return;
 
   try {
@@ -55,6 +56,7 @@ export async function carregarMaisPedidos() {
           Ainda não existem produtos cadastrados.
         </p>
       `;
+      container.setAttribute("aria-busy", "false");
       return;
     }
 
@@ -95,6 +97,7 @@ export async function carregarMaisPedidos() {
         `).join("")}
       </div>
     `;
+    container.setAttribute("aria-busy", "false");
   } catch (error) {
     console.error("Erro ao carregar produtos populares:", error);
 
