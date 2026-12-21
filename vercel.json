@@ -4,8 +4,32 @@
       "source": "/admin",
       "destination": "/admin/",
       "permanent": true
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/seo-home-template.html",
+      "destination": "/",
+      "permanent": true
     }
   ],
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/seo-home"
+    }
+  ],
+  "functions": {
+    "api/seo-home.js": {
+      "includeFiles": "seo-home-template.html",
+      "regions": [
+        "gru1"
+      ]
+    }
+  },
   "headers": [
     {
       "source": "/admin/(.*)",

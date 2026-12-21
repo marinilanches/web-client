@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google-site-verification" content="vZDUxIiWJmk7Y83GrfwDbuhd7bTnpnGCPseVKlNeQHo" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+  <title>Marini Lanches | Delivery em Capivari e Rafard, SP</title>
+
+  <meta name="description"
+    content="Peça lanches online no Marini Lanches! Confira nosso cardápio e promoções. Delivery e retirada em Capivari e Rafard, SP." />
+
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Marini Lanches" />
+  <meta name="theme-color" content="#ffffff" />
+
+  <link rel="canonical" href="https://marinilanches.vercel.app/" />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
+  <link rel="icon" type="image/webp" href="./assets/avatar.webp" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+
+  <meta property="og:site_name" content="Marini Lanches" />
+
+  <meta property="og:title" content="Marini Lanches | Delivery em Capivari e Rafard, SP" />
+
+  <meta property="og:description"
+    content="Confira nosso cardápio, promoções e peça online. Delivery e retirada em Capivari e Rafard, SP." />
+
+  <meta property="og:url" content="https://marinilanches.vercel.app/" />
+
+  <meta property="og:image" content="https://marinilanches.vercel.app/assets/avatar.png" />
+
+  <meta property="og:image:alt" content="Logo do Marini Lanches" />
+
+  <meta property="og:locale" content="pt_BR" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary" />
+
+  <meta name="twitter:title" content="Marini Lanches | Delivery em Capivari e Rafard" />
+
+  <meta name="twitter:description" content="Confira nosso cardápio e peça online em Capivari e Rafard, SP." />
+
+  <meta name="twitter:image" content="https://marinilanches.vercel.app/assets/avatar.png" />
+
+  <!-- Dados estruturados -->
+
+  <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "@id": "https://marinilanches.vercel.app/#restaurant",
+        "name": "Marini Lanches",
+        "alternateName": "Lanches Marini",
+        "url": "https://marinilanches.vercel.app/",
+        "telephone": "+5519992522781",
+        "priceRange": "$$",
+        "servesCuisine": "Lanches",
+        "logo": "https://marinilanches.vercel.app/assets/avatar.png",
+        "image": "https://marinilanches.vercel.app/assets/avatar.png",
+        "description": "Lanchonete com pedidos online, delivery e retirada em Capivari e Rafard, São Paulo.",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Av. Pio XII, 1090 - Porto Alegre",
+          "addressLocality": "Capivari",
+          "addressRegion": "SP",
+          "postalCode": "13360-000",
+          "addressCountry": "BR"
+        },
+        "areaServed": [
+          {
+            "@type": "City",
+            "name": "Capivari",
+            "containedInPlace": {
+              "@type": "State",
+              "name": "São Paulo"
+            }
+          },
+          {
+            "@type": "City",
+            "name": "Rafard",
+            "containedInPlace": {
+              "@type": "State",
+              "name": "São Paulo"
+            }
+          }
+        ]
+      }
+    </script>
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+
+  <!-- CSS principal -->
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+
+<body class="cliente-body">
+  <!-- ==========================================================
+       HEADER / HERO
+  ========================================================== -->
+  <header class="store-header">
+    <div class="container py-3 py-lg-4">
+      <div class="store-hero card border-0 shadow-sm overflow-hidden">
+        <div class="card-body p-3 p-md-4 p-lg-5">
+          <div class="row g-3 align-items-center">
+            <div class="col-12 col-lg">
+              <div class="d-flex align-items-start gap-3">
+                <div class="store-logo">
+                  <img id="storeAvatar" src="./assets/avatar.webp" alt="Logo do restaurante" width="64" height="64"
+                    decoding="async" />
+                </div>
+
+                <div class="flex-grow-1">
+                  <p class="store-kicker mb-2">
+                    Delivery • Retirada • Pedido online
+                  </p>
+
+                  <div class="topbar">
+                    <p class="store-title mb-2">🍔 Lanches Marini</p>
+                  </div>
+
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span id="status" class="badge store-status text-bg-success">
+                      🟢 Aberto
+                    </span>
+
+                    <span class="badge store-badge">
+                      <span aria-hidden="true">⚡</span>
+                      Pedido rápido
+                    </span>
+
+                    <span class="badge store-badge">
+                      <span aria-hidden="true">📱</span>
+                      Mobile first
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CTA carrinho mobile -->
+            <div class="col-12 d-xl-none">
+              <button id="abrirCarrinhoBtn" type="button" class="btn btn-danger w-100 cart-mobile-trigger"
+                data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-controls="cartOffcanvas">
+                <span class="d-flex align-items-center justify-content-between w-100">
+                  <span class="d-flex align-items-center gap-2">
+                    <span aria-hidden="true">🛍️</span>
+                    <span class="fw-semibold">Ver carrinho</span>
+                  </span>
+
+                  <span class="text-end">
+                    <strong><span id="qtd">0</span> itens</strong>
+                    <small class="d-block opacity-75"><span id="total">R$ 0,00</span></small>
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#clienteModal">
+      <span aria-hidden="true">👤</span>
+      Meus dados
+    </button>
+  </header>
+
+  <!-- ==========================================================
+       CONTEÚDO
+  ========================================================== -->
+  <main class="pb-5">
+    <div class="container">
+      <section class="mb-4" aria-labelledby="seoTitulo">
+        <h1 id="seoTitulo" class="h4 mb-2">
+          Marini Lanches - Delivery em Capivari e Rafard
+        </h1>
+
+        <p class="text-secondary mb-0">
+          Peça seus lanches online no Marini Lanches! Consulte nosso cardápio,
+          confira as promoções e faça seu pedido com praticidade. Atendemos
+          Capivari e Rafard, no interior de São Paulo, com opções de delivery
+          e retirada.
+        </p>
+      </section>
+      <div class="row g-4 align-items-start">
+        <!-- COLUNA ESQUERDA / CARDÁPIO -->
+        <div class="col-12 col-xl-8 col-xxl-9">
+          <section class="mb-4" id="estimativasEntregaRetirada">
+            <div class="section-heading mb-3">
+              <h3 class="section-title mb-1">⏱️ Tempo estimado</h3>
+
+              <p class="section-subtitle mb-0">
+                Veja quanto tempo seu pedido pode levar.
+              </p>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <div id="estimativaRetirada" class="card border-0 shadow-sm h-100"></div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div id="estimativaEntrega" class="card border-0 shadow-sm h-100"></div>
+              </div>
+            </div>
+          </section>
+          <!-- Destaques -->
+          <section class="mb-4">
+            <div class="section-heading d-flex align-items-center justify-content-between mb-3">
+              <div>
+                <h3 class="section-title mb-1">Peça agora</h3>
+                <p class="section-subtitle mb-0">
+                  Escolha seus itens e finalize em poucos toques
+                </p>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-12">
+                <div class="highlight-card h-100">
+                  <div class="d-flex align-items-start gap-3">
+                    <div class="highlight-icon bg-danger-subtle text-danger">
+                      <span aria-hidden="true">🔥</span>
+                    </div>
+                    <div>
+                      <h4 class="mb-1">Mais pedidos</h4>
+
+                      <div id="produtosMaisPedidos" aria-live="polite" aria-busy="true">
+                        <div class="best-sellers-placeholder" aria-hidden="true">
+                          <div class="best-seller-skeleton"></div>
+                          <div class="best-seller-skeleton"></div>
+                          <div class="best-seller-skeleton"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="promocoesSection" class="mb-4">
+            <div class="section-heading mb-3">
+              <h3 class="section-title">🔥 Promoções</h3>
+
+              <p class="section-subtitle">Ofertas especiais da loja</p>
+            </div>
+
+            <div id="promocoes" class="row g-3"></div>
+          </section>
+
+          <!-- ==========================================================
+            MEUS PEDIDOS
+          ========================================================== -->
+
+          <section id="meusPedidosSection" class="mb-4">
+            <div class="section-heading mb-3">
+              <h3 class="section-title mb-1">Seus pedidos</h3>
+
+              <p class="section-subtitle mb-0">
+                Acompanhe seus pedidos recentes
+              </p>
+            </div>
+
+            <div id="meusPedidos">
+              <div class="cart-empty">
+                <div class="cart-empty-icon">
+                  <span aria-hidden="true">🕒</span>
+                </div>
+
+                <h4>Carregando pedidos...</h4>
+              </div>
+            </div>
+          </section>
+
+          <!-- Cardápio -->
+          <section>
+            <div class="section-heading d-flex align-items-center justify-content-between mb-3">
+              <div>
+                <h3 class="section-title mb-1">Cardápio</h3>
+                <p class="section-subtitle mb-0">
+                  Produtos disponíveis para pedido
+                </p>
+              </div>
+            </div>
+
+            <div class="menu-search mb-4">
+              <span class="menu-search-icon" aria-hidden="true">🔎</span>
+
+              <input id="buscarProduto" type="text" class="form-control"
+                placeholder="Buscar por nome, descrição ou categoria..." autocomplete="off" />
+            </div>
+
+            <div id="nenhumProdutoEncontrado" class="menu-empty-search d-none">
+              <span aria-hidden="true">🔎</span>
+
+              <h4>Nenhum produto encontrado</h4>
+
+              <p>Tente pesquisar por outro nome, descrição ou categoria.</p>
+            </div>
+
+            <!-- O servidor insere os produtos reais do Firestore neste ponto. -->
+            <div id="produtos" class="row g-3">
+              <!-- SSR_MENU_CONTENT -->
+            </div>
+          </section>
+        </div>
+
+        <!-- ==========================================================
+             SIDEBAR DESKTOP
+        ========================================================== -->
+        <div class="col-xl-4 col-xxl-3 d-none d-xl-block">
+          <aside class="desktop-cart-sticky">
+            <div id="cartSidebar" class="desktop-cart-card">
+              <div class="desktop-cart-header">
+                <div>
+                  <h3 class="mb-1">Seu carrinho</h3>
+                  <p class="mb-0 text-secondary">
+                    <span id="qtdCarrinho">0</span> itens adicionados
+                  </p>
+                </div>
+              </div>
+
+              <div id="cartItems" class="desktop-cart-items">
+                <div class="cart-empty">
+                  <div class="cart-empty-icon">
+                    <span aria-hidden="true">🛍️</span>
+                  </div>
+                  <h4 class="mb-2">Seu carrinho está vazio</h4>
+                  <p class="mb-0 text-secondary">
+                    Adicione itens do cardápio para continuar.
+                  </p>
+                </div>
+              </div>
+
+              <div class="desktop-cart-footer">
+                <div class="cart-summary-box mb-3">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-secondary fw-semibold">Total</span>
+                    <strong class="cart-total-price">
+                      <span id="totalCarrinho">R$ 0,00</span>
+                    </strong>
+                  </div>
+                </div>
+
+                <button id="finalizarBtn" class="btn btn-danger btn-lg w-100">
+                  Finalizar Pedido
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==========================================================
+       BOTTOM BAR MOBILE
+  ========================================================== -->
+  <div class="mobile-cart-bar d-xl-none">
+    <div class="container">
+      <button type="button" class="btn btn-danger w-100 mobile-cart-bar-btn" data-bs-toggle="offcanvas"
+        data-bs-target="#cartOffcanvas" aria-controls="cartOffcanvas">
+        <span class="d-flex align-items-center justify-content-between w-100 gap-3">
+          <span class="d-flex align-items-center gap-2">
+            <span aria-hidden="true">🛍️</span>
+            <span class="text-start">
+              <strong class="d-block">Sacola</strong>
+              <small class="opacity-75"><span id="qtdCarrinhoMobile">0</span> itens</small>
+            </span>
+          </span>
+
+          <span class="fw-bold fs-6">
+            <span id="totalCarrinhoMobile">R$ 0,00</span>
+          </span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================================
+       OFFCANVAS MOBILE
+  ========================================================== -->
+  <div class="offcanvas offcanvas-bottom mobile-cart-offcanvas" tabindex="-1" id="cartOffcanvas"
+    aria-labelledby="cartOffcanvasLabel">
+    <div class="offcanvas-header border-bottom">
+      <div>
+        <h5 class="offcanvas-title mb-1" id="cartOffcanvasLabel">
+          Seu carrinho
+        </h5>
+        <p class="mb-0 text-secondary">
+          <span id="qtdCarrinhoOffcanvas">0</span> itens adicionados
+        </p>
+      </div>
+
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column p-0">
+      <div id="cartItemsMobile" class="mobile-cart-items p-3">
+        <div class="cart-empty">
+          <div class="cart-empty-icon">
+            <span aria-hidden="true">🛍️</span>
+          </div>
+          <h4 class="mb-2">Seu carrinho está vazio</h4>
+          <p class="mb-0 text-secondary">
+            Adicione itens do cardápio para continuar.
+          </p>
+        </div>
+      </div>
+
+      <div class="mobile-cart-footer border-top p-3">
+        <div class="cart-summary-box mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-secondary fw-semibold">Total</span>
+            <strong class="cart-total-price">
+              <span id="totalCarrinhoOffcanvas">R$ 0,00</span>
+            </strong>
+          </div>
+        </div>
+
+        <button id="finalizarBtnMobile" class="btn btn-danger btn-lg w-100">
+          Finalizar Pedido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cliente -->
+
+  <div class="modal fade" id="clienteModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Seus dados</h5>
+
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <label class="form-label"> Nome </label>
+
+          <input id="clienteNome" class="form-control mb-3" placeholder="Seu nome" />
+
+          <label class="form-label"> Telefone </label>
+
+          <input id="clienteTelefone" class="form-control mb-3" placeholder="+55 (19) 99999-9999" />
+
+          <label class="form-label"> Observações </label>
+
+          <textarea id="clienteObservacoes" class="form-control mb-3"
+            placeholder="Observações sobre o cliente"></textarea>
+
+          <div class="autocomplete-wrapper mb-3">
+            <label class="form-label"> Rua </label>
+
+            <input id="clienteRua" class="form-control" placeholder="Rua" />
+
+            <div id="clienteRuaSugestoes" class="autocomplete-list"></div>
+          </div>
+
+          <label class="form-label"> Número </label>
+
+          <input id="clienteNumero" class="form-control mb-3" placeholder="Número" />
+
+          <label class="form-label"> Bairro </label>
+
+          <input id="clienteBairro" class="form-control mb-3" placeholder="Bairro" />
+
+          <label class="form-label"> CEP </label>
+
+          <input id="clienteCep" class="form-control mb-3" placeholder="00000-000" />
+
+          <label class="form-label"> Complemento </label>
+
+          <input id="clienteComplemento" class="form-control" placeholder="Complemento" />
+        </div>
+
+        <div class="modal-footer">
+          <button id="salvarClienteBtn" class="btn btn-danger">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE PERSONALIZAÇÃO DO PRODUTO -->
+  <div class="modal fade" id="personalizacaoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title" id="personalizacaoTitulo">
+              Personalizar produto
+            </h5>
+            <small id="personalizacaoPrecoBase"> Valor base: R$ 0,00 </small>
+          </div>
+
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <div id="personalizacaoProdutoNome" class="h5 mb-1"></div>
+            <div id="personalizacaoProdutoDescricao" class="text-secondary small"></div>
+          </div>
+
+          <!-- grupos de adicionais / personalização -->
+          <div id="personalizacaoGrupos"></div>
+
+          <!-- observação -->
+          <div class="mt-4">
+            <label for="personalizacaoObservacao" class="form-label fw-semibold">
+              Observações do pedido
+            </label>
+            <textarea id="personalizacaoObservacao" class="form-control" rows="3"
+              placeholder="Ex.: sem cebola, molho separado..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer d-flex justify-content-between align-items-center">
+          <div>
+            <small class="text-secondary d-block">Total do item</small>
+            <strong class="fs-5">
+              <span id="personalizacaoTotal">R$ 0,00</span>
+            </strong>
+          </div>
+
+          <button type="button" id="btnAdicionarProdutoCustomizado" class="btn btn-danger">
+            Adicionar ao carrinho
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RODAPÉ -->
+  <footer class="footer">
+    <div class="container text-center py-4">
+      <p class="mb-2">
+        <a href="/privacidade.html">Privacidade</a>
+      </p>
+
+      <p class="mb-0 text-secondary">
+        &copy; 2026 Lanches Marini. Todos os direitos reservados.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+
+  <!-- Seu app -->
+  <script type="module" src="./js/client/app.js"></script>
+</body>
+
+</html>
