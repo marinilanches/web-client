@@ -1,435 +1,389 @@
 <!doctype html>
 <html lang="pt-br">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Finalizar Pedido | Marini Lanches</title>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <meta name="robots" content="noindex, follow" />
-    <link rel="icon" type="image/webp" href="./assets/avatar.webp" />
+  <title>Finalizar Pedido | Marini Lanches</title>
 
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="icon" type="image/webp" href="./assets/avatar.webp" />
 
-    <link rel="stylesheet" href="./css/styles.css" />
-    <link rel="stylesheet" href="./css/pedido-status.css" />
-  </head>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
 
-  <body>
-    <header class="store-header">
-      <div class="container py-3 py-lg-4">
-        <div class="store-hero card border-0 shadow-sm overflow-hidden">
-          <div class="card-body p-3 p-md-4 p-lg-5">
-            <div class="row g-3 align-items-center">
-              <div class="col">
-                <div class="d-flex align-items-center gap-3">
-                  <div class="store-logo">
-                    <img src="./assets/avatar.webp" alt="Logo do restaurante" width="64" height="64" decoding="async" />
-                  </div>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/pedido-status.css" />
+</head>
 
-                  <div>
-                    <p class="store-kicker mb-2">
-                      Confira seus dados antes de concluir
-                    </p>
+<body>
+  <header class="store-header">
+    <div class="container py-3 py-lg-4">
+      <div class="store-hero card border-0 shadow-sm overflow-hidden">
+        <div class="card-body p-3 p-md-4 p-lg-5">
+          <div class="row g-3 align-items-center">
+            <div class="col">
+              <div class="d-flex align-items-center gap-3">
+                <div class="store-logo">
+                  <img src="./assets/avatar.webp" alt="Logo do restaurante" width="64" height="64" decoding="async" />
+                </div>
 
-                    <h1 class="store-title mb-0">Finalizar Pedido</h1>
-                  </div>
+                <div>
+                  <p class="store-kicker mb-2">
+                    Confira seus dados antes de concluir
+                  </p>
+
+                  <h1 class="store-title mb-0">Finalizar Pedido</h1>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <section class="menu">
-      <div class="checkout-container">
-        <!-- RESUMO -->
+  <section class="menu">
+    <div class="checkout-container">
+      <!-- RESUMO -->
 
-        <div class="bloco resumo-card">
-          <h3>Resumo do Carrinho</h3>
+      <div class="bloco resumo-card">
+        <h3>Resumo do Carrinho</h3>
 
-          <div id="resumo"></div>
+        <div id="resumo"></div>
 
-          <div class="resumo-box">
-            <p>
-              Subtotal:
-              <strong> R$ <span id="subtotal">0.00</span> </strong>
-            </p>
+        <div class="resumo-box">
+          <p>
+            Subtotal:
+            <strong> R$ <span id="subtotal">0.00</span> </strong>
+          </p>
 
-            <p id="linhaTaxa">
-              Taxa de entrega:
-              <strong> R$ <span id="taxaEntrega">0.00</span> </strong>
-            </p>
+          <p id="linhaTaxa">
+            Taxa de entrega:
+            <strong> R$ <span id="taxaEntrega">0.00</span> </strong>
+          </p>
 
-            <p class="linha-total">
-              Total:
-              <strong> R$ <span id="total">0.00</span> </strong>
-            </p>
-          </div>
-          <div
-            id="estimativaPedido"
-            class="alert alert-light border mt-3"
-          ></div>
+          <p class="linha-total">
+            Total:
+            <strong> R$ <span id="total">0.00</span> </strong>
+          </p>
         </div>
+        <div id="estimativaPedido" class="alert alert-light border mt-3"></div>
+      </div>
 
-        <!-- FORMULÁRIO -->
+      <!-- FORMULÁRIO -->
 
-        <div class="bloco dados-card">
-          <h3>Seus dados</h3>
+      <div class="bloco dados-card">
+        <h3>Seus dados</h3>
 
-          <form id="checkoutForm" class="checkout-form">
-            <div class="campo">
-              <label for="cliente">Nome</label>
-              <input
-                type="text"
-                id="cliente"
-                placeholder="Digite seu nome"
-                required
-              />
-            </div>
+        <form id="checkoutForm" class="checkout-form">
+          <div class="campo">
+            <label for="cliente">Nome</label>
+            <input type="text" id="cliente" placeholder="Digite seu nome" required />
+          </div>
 
-            <div class="campo">
-              <label for="telefone">Telefone</label>
-              <input
-                type="tel"
-                id="telefone"
-                placeholder="+55 (11) 99999-9999"
-                maxlength="19"
-                inputmode="numeric"
-                required
-              />
-            </div>
+          <div class="campo">
+            <label for="telefone">Telefone</label>
+            <input type="tel" id="telefone" placeholder="+55 (11) 99999-9999" maxlength="19" inputmode="numeric"
+              required />
+          </div>
 
-            <div class="campo">
-              <label for="tipoPedido">Tipo do pedido</label>
-              <select id="tipoPedido" required>
-                <option value="Delivery">Delivery</option>
-                <option value="Retirada">Retirada</option>
-              </select>
-            </div>
+          <div class="campo">
+            <label for="tipoPedido">Tipo do pedido</label>
+            <select id="tipoPedido" required>
+              <option value="Delivery">Delivery</option>
+              <option value="Retirada">Retirada</option>
+            </select>
+          </div>
 
-            <div id="camposDelivery">
-              <div class="endereco-grid">
-                <div class="campo">
-                  <label for="bairro">Bairro</label>
-                  <input
-                    type="text"
-                    id="bairro"
-                    placeholder="Digite seu bairro"
-                    required
-                  />
+          <div id="camposDelivery">
+            <div class="endereco-grid">
+              <div class="campo">
+                <label for="bairro">Bairro</label>
+                <input type="text" id="bairro" placeholder="Digite seu bairro" required />
+              </div>
+
+              <div class="campo full">
+                <label for="cep">CEP</label>
+
+                <input type="tel" id="cep" placeholder="00000-000" maxlength="9" inputmode="numeric" />
+              </div>
+
+              <div class="campo full">
+                <label for="endereco">Rua e número</label>
+
+                <div class="autocomplete-wrapper">
+                  <input id="rua" class="form-control" placeholder="Rua" />
+
+                  <div id="ruaSugestoes" class="autocomplete-list"></div>
                 </div>
 
-                <div class="campo full">
-                  <label for="cep">CEP</label>
+                <div id="listaSugestoesEndereco" class="lista-sugestoes-endereco"></div>
 
-                  <input
-                    type="tel"
-                    id="cep"
-                    placeholder="00000-000"
-                    maxlength="9"
-                    inputmode="numeric"
-                  />
-                </div>
+                <div class="endereco-numero-row">
+                  <input type="text" id="numero" placeholder="Número" />
 
-                <div class="campo full">
-                  <label for="endereco">Rua e número</label>
-
-                  <div class="autocomplete-wrapper">
-                    <input id="rua" class="form-control" placeholder="Rua" />
-
-                    <div id="ruaSugestoes" class="autocomplete-list"></div>
+                  <div class="checkbox-rua-sem-numero">
+                    <input type="checkbox" id="ruaSemNumero" />
+                    <label for="ruaSemNumero">Rua sem número (S/N)</label>
                   </div>
-
-                  <div
-                    id="listaSugestoesEndereco"
-                    class="lista-sugestoes-endereco"
-                  ></div>
-
-                  <div class="endereco-numero-row">
-                    <input type="text" id="numero" placeholder="Número" />
-
-                    <div class="checkbox-rua-sem-numero">
-                      <input type="checkbox" id="ruaSemNumero" />
-                      <label for="ruaSemNumero">Rua sem número (S/N)</label>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    id="btnLocalizacao"
-                    class="btn-localizacao"
-                  >
-                    📍 Usar localização atual
-                  </button>
-
-                  <small id="statusLocalizacao"></small>
                 </div>
 
-                <div class="campo full">
-                  <label for="referencia"> Complemento / Referência </label>
+                <button type="button" id="btnLocalizacao" class="btn-localizacao">
+                  📍 Usar localização atual
+                </button>
 
-                  <input
-                    type="text"
-                    id="referencia"
-                    placeholder="Apartamento, bloco, casa de esquina..."
-                  />
-                </div>
+                <small id="statusLocalizacao"></small>
+              </div>
+
+              <div class="campo full">
+                <label for="referencia"> Complemento / Referência </label>
+
+                <input type="text" id="referencia" placeholder="Apartamento, bloco, casa de esquina..." />
               </div>
             </div>
+          </div>
 
-            <div class="campo">
-              <label for="pagamentoMetodo"> Forma de pagamento </label>
+          <div class="campo">
+            <label for="pagamentoMetodo"> Forma de pagamento </label>
 
-              <select id="pagamentoMetodo" required>
-                <option value="">Selecione</option>
-              </select>
-            </div>
+            <select id="pagamentoMetodo" required>
+              <option value="">Selecione</option>
+            </select>
+          </div>
 
-            <div class="campo hidden" id="campoTrocoPara">
-              <label for="trocoPara"> Troco para </label>
+          <div class="campo hidden" id="campoTrocoPara">
+            <label for="trocoPara"> Troco para </label>
 
-              <input
-                type="number"
-                id="trocoPara"
-                min="0"
-                step="0.01"
-                placeholder="Ex.: 50.00"
-              />
-            </div>
+            <input type="number" id="trocoPara" min="0" step="0.01" placeholder="Ex.: 50.00" />
+          </div>
 
-            <div class="campo full">
-              <label for="observacoes"> Observações </label>
+          <div class="campo full">
+            <label for="observacoes"> Observações </label>
 
-              <textarea
-                id="observacoes"
-                placeholder="Ex.: tocar interfone..."
-              ></textarea>
-            </div>
+            <textarea id="observacoes" placeholder="Ex.: tocar interfone..."></textarea>
+          </div>
 
-            <button type="submit" id="btnFinalizar" class="btn-finalizar">
-              Confirmar Pedido
-            </button>
-          </form>
-        </div>
+          <button type="submit" id="btnFinalizar" class="btn-finalizar">
+            Confirmar Pedido
+          </button>
+        </form>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <script type="module">
-      import { criarPedido } from "./js/services/orders.js";
-      import {
-        buscarConfiguracoes,
-        obterConfiguracaoEntregaEfetiva,
-      } from "./js/services/config.js";
+  <script type="module">
+    import { criarPedido } from "./js/services/orders.js";
+    import {
+      buscarConfiguracoes,
+      ouvirConfiguracoes,
+      obterConfiguracaoEntregaEfetiva,
+    } from "./js/services/config.js";
 
-      import {
-        obterEstimativaPorTipo,
-        calcularHorarioFinalEstimativa,
-        textoDiaEstimativa,
-        formatarHorarioEstimativa,
-      } from "./js/services/order-estimates.js";
-      import { isStoreOpen } from "./js/services/store-hours.js";
+    import {
+      obterEstimativaPorTipo,
+      calcularHorarioFinalEstimativa,
+      textoDiaEstimativa,
+      formatarHorarioEstimativa,
+    } from "./js/services/order-estimates.js";
+    import { isStoreOpen } from "./js/services/store-hours.js";
 
-      import {
-        buscarEnderecos,
-        buscarDetalhesEndereco,
-        buscarCoordenadasEnderecoCompleto,
-        calcularDistanciaBee,
-      } from "./js/services/address-search.js";
+    import {
+      buscarEnderecos,
+      buscarDetalhesEndereco,
+      buscarCoordenadasEnderecoCompleto,
+      calcularDistanciaBee,
+    } from "./js/services/address-search.js";
 
-      import {
-        garantirClienteAuth,
-        buscarCliente,
-        salvarCliente,
-      } from "./js/services/customers.js";
+    import {
+      garantirClienteAuth,
+      buscarCliente,
+      salvarCliente,
+    } from "./js/services/customers.js";
 
-      const clienteAuth = await garantirClienteAuth();
+    const clienteAuth = await garantirClienteAuth();
 
-      console.log("CLIENTE AUTENTICADO:", {
-        uid: clienteAuth.uid,
-        isAnonymous: clienteAuth.isAnonymous,
-      });
+    console.log("CLIENTE AUTENTICADO:", {
+      uid: clienteAuth.uid,
+      isAnonymous: clienteAuth.isAnonymous,
+    });
 
-      const config = await buscarConfiguracoes();
+    const config = await buscarConfiguracoes();
 
-      console.log("CONFIG CHECKOUT:", config);
+    console.log("CONFIG CHECKOUT:", config);
 
-      let configuracoesLoja = config;
+    let configuracoesLoja = config;
 
-      let carrinho = (() => {
-        try {
-          return JSON.parse(localStorage.getItem("mesaFacilCarrinho")) || [];
-        } catch {
-          return [];
-        }
-      })();
+    let carrinho = (() => {
+      try {
+        return JSON.parse(localStorage.getItem("mesaFacilCarrinho")) || [];
+      } catch {
+        return [];
+      }
+    })();
 
-      let calculandoTaxa = false;
+    let calculandoTaxa = false;
 
-      let distanciaEntrega = null;
+    let distanciaEntrega = null;
 
-      const resumo = document.getElementById("resumo");
-      const subtotalEl = document.getElementById("subtotal");
-      const taxaEntregaEl = document.getElementById("taxaEntrega");
-      const totalEl = document.getElementById("total");
-      const linhaTaxa = document.getElementById("linhaTaxa");
+    const resumo = document.getElementById("resumo");
+    const subtotalEl = document.getElementById("subtotal");
+    const taxaEntregaEl = document.getElementById("taxaEntrega");
+    const totalEl = document.getElementById("total");
+    const linhaTaxa = document.getElementById("linhaTaxa");
 
-      const form = document.getElementById("checkoutForm");
-      const tipoPedidoEl = document.getElementById("tipoPedido");
+    const form = document.getElementById("checkoutForm");
+    const tipoPedidoEl = document.getElementById("tipoPedido");
 
-      const clienteEl = document.getElementById("cliente");
-      const telefoneEl = document.getElementById("telefone");
-      telefoneEl.addEventListener("input", () => {
-        telefoneEl.value = formatarTelefone(telefoneEl.value);
-      });
+    const clienteEl = document.getElementById("cliente");
+    const telefoneEl = document.getElementById("telefone");
+    telefoneEl.addEventListener("input", () => {
+      telefoneEl.value = formatarTelefone(telefoneEl.value);
+    });
 
-      const camposDelivery = document.getElementById("camposDelivery");
-      const bairroEl = document.getElementById("bairro");
-      const ruaEl = document.getElementById("rua");
-      const numeroEl = document.getElementById("numero");
-      const ruaSugestoesEl = document.getElementById("ruaSugestoes");
+    const camposDelivery = document.getElementById("camposDelivery");
+    const bairroEl = document.getElementById("bairro");
+    const ruaEl = document.getElementById("rua");
+    const numeroEl = document.getElementById("numero");
+    const ruaSugestoesEl = document.getElementById("ruaSugestoes");
 
-      let cidadeCliente = "";
-      let estadoCliente = "";
+    let cidadeCliente = "";
+    let estadoCliente = "";
 
-      let timeoutRua = null;
+    let timeoutRua = null;
 
-      const ruaSemNumeroEl = document.getElementById("ruaSemNumero");
-      const cepEl = document.getElementById("cep");
-      cepEl.addEventListener("input", () => {
-        let valor = cepEl.value.replace(/\D/g, "");
+    const ruaSemNumeroEl = document.getElementById("ruaSemNumero");
+    const cepEl = document.getElementById("cep");
+    cepEl.addEventListener("input", () => {
+      let valor = cepEl.value.replace(/\D/g, "");
 
-        valor = valor.substring(0, 8);
+      valor = valor.substring(0, 8);
 
-        if (valor.length > 5) {
-          valor = valor.substring(0, 5) + "-" + valor.substring(5);
-        }
-
-        cepEl.value = valor;
-      });
-      cepEl.addEventListener("blur", () => {
-        if (cepEl.value.length === 9) {
-          buscarCEP(cepEl.value);
-        }
-      });
-      const referenciaEl = document.getElementById("referencia");
-      const observacoesEl = document.getElementById("observacoes");
-
-      const btnLocalizacaoEl = document.getElementById("btnLocalizacao");
-      const statusLocalizacaoEl = document.getElementById("statusLocalizacao");
-
-      let latitudeCliente = null;
-      let longitudeCliente = null;
-
-      const pagamentoMetodoEl = document.getElementById("pagamentoMetodo");
-      const campoTrocoParaEl = document.getElementById("campoTrocoPara");
-      const trocoParaEl = document.getElementById("trocoPara");
-      const valorTrocoEl = document.createElement("small");
-
-      valorTrocoEl.id = "valorTroco";
-      valorTrocoEl.style.display = "block";
-      valorTrocoEl.style.marginTop = "8px";
-      valorTrocoEl.style.fontWeight = "700";
-
-      campoTrocoParaEl.appendChild(valorTrocoEl);
-
-      function atualizarTroco() {
-        const valorEntregue = Number(trocoParaEl.value || valorTotal);
-
-        const troco = Math.max(valorEntregue - valorTotal, 0);
-
-        valorTrocoEl.innerText = `Troco: R$ ${troco.toFixed(2)}`;
+      if (valor.length > 5) {
+        valor = valor.substring(0, 5) + "-" + valor.substring(5);
       }
 
-      trocoParaEl.addEventListener("input", atualizarTroco);
+      cepEl.value = valor;
+    });
+    cepEl.addEventListener("blur", () => {
+      if (cepEl.value.length === 9) {
+        buscarCEP(cepEl.value);
+      }
+    });
+    const referenciaEl = document.getElementById("referencia");
+    const observacoesEl = document.getElementById("observacoes");
 
-      let valorSubtotal = 0;
-      let taxaEntrega = 0;
-      let valorTotal = 0;
+    const btnLocalizacaoEl = document.getElementById("btnLocalizacao");
+    const statusLocalizacaoEl = document.getElementById("statusLocalizacao");
 
-      let entregaDisponivel = true;
+    let latitudeCliente = null;
+    let longitudeCliente = null;
 
-      function normalizarTelefone(telefone) {
-        let numero = String(telefone || "").replace(/\D/g, "");
+    const pagamentoMetodoEl = document.getElementById("pagamentoMetodo");
+    const campoTrocoParaEl = document.getElementById("campoTrocoPara");
+    const trocoParaEl = document.getElementById("trocoPara");
+    const valorTrocoEl = document.createElement("small");
 
-        numero = numero.replace(/^0+/, "");
+    valorTrocoEl.id = "valorTroco";
+    valorTrocoEl.style.display = "block";
+    valorTrocoEl.style.marginTop = "8px";
+    valorTrocoEl.style.fontWeight = "700";
 
-        if (numero.length === 8 || numero.length === 9) {
-          numero = `19${numero}`;
-        }
+    campoTrocoParaEl.appendChild(valorTrocoEl);
 
-        if (numero.length === 10 || numero.length === 11) {
-          numero = `55${numero}`;
-        }
+    function atualizarTroco() {
+      const valorEntregue = Number(trocoParaEl.value || valorTotal);
 
-        if (
-          (numero.length === 12 || numero.length === 13) &&
-          !numero.startsWith("55")
-        ) {
-          numero = `55${numero}`;
-        }
+      const troco = Math.max(valorEntregue - valorTotal, 0);
 
-        return numero;
+      valorTrocoEl.innerText = `Troco: R$ ${troco.toFixed(2)}`;
+    }
+
+    trocoParaEl.addEventListener("input", atualizarTroco);
+
+    let valorSubtotal = 0;
+    let taxaEntrega = 0;
+    let valorTotal = 0;
+
+    let entregaDisponivel = true;
+
+    function normalizarTelefone(telefone) {
+      let numero = String(telefone || "").replace(/\D/g, "");
+
+      numero = numero.replace(/^0+/, "");
+
+      if (numero.length === 8 || numero.length === 9) {
+        numero = `19${numero}`;
       }
 
-      function telefoneEhValido(numeroNormalizado) {
-        return /^55\d{10,11}$/.test(numeroNormalizado);
+      if (numero.length === 10 || numero.length === 11) {
+        numero = `55${numero}`;
       }
 
-      function formatarTelefone(numero) {
-        let valor = String(numero || "").replace(/\D/g, "");
-
-        // remove código 55 caso já exista
-        if (valor.startsWith("55")) {
-          valor = valor.substring(2);
-        }
-
-        // limita para celular brasileiro:
-        // DDD (2) + número (9) = 11 dígitos
-        valor = valor.substring(0, 11);
-
-        if (valor.length <= 2) {
-          return `+55 (${valor}`;
-        }
-
-        if (valor.length <= 7) {
-          return `+55 (${valor.substring(0, 2)}) ${valor.substring(2)}`;
-        }
-
-        if (valor.length <= 11) {
-          return `+55 (${valor.substring(0, 2)}) ${valor.substring(2, 7)}-${valor.substring(7)}`;
-        }
-
-        return valor;
+      if (
+        (numero.length === 12 || numero.length === 13) &&
+        !numero.startsWith("55")
+      ) {
+        numero = `55${numero}`;
       }
 
-      function fecharSugestoesRua() {
-        if (!ruaSugestoesEl) return;
+      return numero;
+    }
 
-        ruaSugestoesEl.innerHTML = "";
+    function telefoneEhValido(numeroNormalizado) {
+      return /^55\d{10,11}$/.test(numeroNormalizado);
+    }
+
+    function formatarTelefone(numero) {
+      let valor = String(numero || "").replace(/\D/g, "");
+
+      // remove código 55 caso já exista
+      if (valor.startsWith("55")) {
+        valor = valor.substring(2);
+      }
+
+      // limita para celular brasileiro:
+      // DDD (2) + número (9) = 11 dígitos
+      valor = valor.substring(0, 11);
+
+      if (valor.length <= 2) {
+        return `+55 (${valor}`;
+      }
+
+      if (valor.length <= 7) {
+        return `+55 (${valor.substring(0, 2)}) ${valor.substring(2)}`;
+      }
+
+      if (valor.length <= 11) {
+        return `+55 (${valor.substring(0, 2)}) ${valor.substring(2, 7)}-${valor.substring(7)}`;
+      }
+
+      return valor;
+    }
+
+    function fecharSugestoesRua() {
+      if (!ruaSugestoesEl) return;
+
+      ruaSugestoesEl.innerHTML = "";
+      ruaSugestoesEl.style.display = "none";
+    }
+
+    function renderizarSugestoesRua(resultados) {
+      if (!ruaSugestoesEl) return;
+
+      ruaSugestoesEl.innerHTML = "";
+
+      if (!resultados.length) {
         ruaSugestoesEl.style.display = "none";
+        return;
       }
 
-      function renderizarSugestoesRua(resultados) {
-        if (!ruaSugestoesEl) return;
+      resultados.forEach((item) => {
+        const div = document.createElement("div");
 
-        ruaSugestoesEl.innerHTML = "";
+        div.className = "autocomplete-item";
 
-        if (!resultados.length) {
-          ruaSugestoesEl.style.display = "none";
-          return;
-        }
-
-        resultados.forEach((item) => {
-          const div = document.createElement("div");
-
-          div.className = "autocomplete-item";
-
-          div.innerHTML = `
+        div.innerHTML = `
                 <div class="autocomplete-title">
                   📍 ${item.rua}
                 </div>
@@ -439,135 +393,135 @@
                 </div>
               `;
 
-          div.addEventListener("click", async () => {
-            ruaEl.value = item.rua || "";
+        div.addEventListener("click", async () => {
+          ruaEl.value = item.rua || "";
 
-            const lat = item.latitude ?? item.lat;
-            const lon = item.longitude ?? item.lon;
+          const lat = item.latitude ?? item.lat;
+          const lon = item.longitude ?? item.lon;
 
-            if (lat && lon) {
-              latitudeCliente = Number(lat);
-              longitudeCliente = Number(lon);
+          if (lat && lon) {
+            latitudeCliente = Number(lat);
+            longitudeCliente = Number(lon);
 
-              console.log("Coordenadas rua selecionada:", {
-                latitudeCliente,
-                longitudeCliente,
-              });
-            }
-
-            numeroEl.value = "";
-
-            // Mantém o bairro digitado pelo cliente
-            // Não altera bairroEl.value
-
-            // Mantém o CEP para o cliente preencher
-            cepEl.value = "";
-
-            await calcularTaxaEntregaAutomatica();
-
-            fecharSugestoesRua();
-
-            numeroEl.focus();
-          });
-
-          ruaSugestoesEl.appendChild(div);
-        });
-
-        ruaSugestoesEl.style.display = "block";
-      }
-
-      function formatarMoeda(valor) {
-        return Number(valor || 0).toLocaleString("pt-BR", {
-          style: "currency",
-          currency: "BRL",
-        });
-      }
-
-      function obterPrecoAplicado(item) {
-        const pagamento = pagamentoMetodoEl.value;
-
-        // Promoção não vale para cartão
-        if (
-          item.promocao === true &&
-          pagamento.includes("CARTAO") &&
-          Number(item.precoOriginal || 0) > 0
-        ) {
-          return Number(item.precoOriginal);
-        }
-
-        return Number(item.precoBase ?? item.preco ?? item.valor ?? 0);
-      }
-
-      function renderCarrinho() {
-        resumo.innerHTML = "";
-        valorSubtotal = 0;
-
-        if (!Array.isArray(carrinho) || carrinho.length === 0) {
-          resumo.innerHTML = `<p>Seu carrinho está vazio.</p>`;
-          taxaEntrega = 0;
-          valorTotal = 0;
-          subtotalEl.innerText = "0.00";
-          taxaEntregaEl.innerText = "0.00";
-          totalEl.innerText = "0.00";
-          return;
-        }
-
-        carrinho.forEach((item) => {
-          const quantidade = Number(item.quantidade || 1);
-
-          const pagamentoSelecionado = pagamentoMetodoEl.value || "";
-
-          let valorBase;
-
-          if (
-            item.promocao &&
-            pagamentoSelecionado.includes("CARTAO") &&
-            Number(item.precoOriginal || 0) > 0
-          ) {
-            // cartão paga preço normal
-            valorBase = Number(item.precoOriginal);
-          } else if (Number(item.precoPromocional || 0) > 0) {
-            // pix/dinheiro recebe promoção
-            valorBase = Number(item.precoPromocional);
-          } else {
-            valorBase = Number(item.precoBase ?? item.preco ?? item.valor ?? 0);
+            console.log("Coordenadas rua selecionada:", {
+              latitudeCliente,
+              longitudeCliente,
+            });
           }
 
-          const adicionais = item.personalizados?.adicionais || [];
+          numeroEl.value = "";
 
-          const valorAdicionais = adicionais.reduce(
-            (total, adicional) => total + Number(adicional.preco || 0),
-            0,
-          );
+          // Mantém o bairro digitado pelo cliente
+          // Não altera bairroEl.value
 
-          const valorUnitario = valorBase + valorAdicionais;
+          // Mantém o CEP para o cliente preencher
+          cepEl.value = "";
 
-          const subtotalItem = quantidade * valorUnitario;
+          await calcularTaxaEntregaAutomatica();
 
-          // IMPORTANTE
-          valorSubtotal += subtotalItem;
+          fecharSugestoesRua();
 
-          const adicionaisHtml = adicionais.length
-            ? `
+          numeroEl.focus();
+        });
+
+        ruaSugestoesEl.appendChild(div);
+      });
+
+      ruaSugestoesEl.style.display = "block";
+    }
+
+    function formatarMoeda(valor) {
+      return Number(valor || 0).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+      });
+    }
+
+    function obterPrecoAplicado(item) {
+      const pagamento = pagamentoMetodoEl.value;
+
+      // Promoção não vale para cartão
+      if (
+        item.promocao === true &&
+        pagamento.includes("CARTAO") &&
+        Number(item.precoOriginal || 0) > 0
+      ) {
+        return Number(item.precoOriginal);
+      }
+
+      return Number(item.precoBase ?? item.preco ?? item.valor ?? 0);
+    }
+
+    function renderCarrinho() {
+      resumo.innerHTML = "";
+      valorSubtotal = 0;
+
+      if (!Array.isArray(carrinho) || carrinho.length === 0) {
+        resumo.innerHTML = `<p>Seu carrinho está vazio.</p>`;
+        taxaEntrega = 0;
+        valorTotal = 0;
+        subtotalEl.innerText = "0.00";
+        taxaEntregaEl.innerText = "0.00";
+        totalEl.innerText = "0.00";
+        return;
+      }
+
+      carrinho.forEach((item) => {
+        const quantidade = Number(item.quantidade || 1);
+
+        const pagamentoSelecionado = pagamentoMetodoEl.value || "";
+
+        let valorBase;
+
+        if (
+          item.promocao &&
+          pagamentoSelecionado.includes("CARTAO") &&
+          Number(item.precoOriginal || 0) > 0
+        ) {
+          // cartão paga preço normal
+          valorBase = Number(item.precoOriginal);
+        } else if (Number(item.precoPromocional || 0) > 0) {
+          // pix/dinheiro recebe promoção
+          valorBase = Number(item.precoPromocional);
+        } else {
+          valorBase = Number(item.precoBase ?? item.preco ?? item.valor ?? 0);
+        }
+
+        const adicionais = item.personalizados?.adicionais || [];
+
+        const valorAdicionais = adicionais.reduce(
+          (total, adicional) => total + Number(adicional.preco || 0),
+          0,
+        );
+
+        const valorUnitario = valorBase + valorAdicionais;
+
+        const subtotalItem = quantidade * valorUnitario;
+
+        // IMPORTANTE
+        valorSubtotal += subtotalItem;
+
+        const adicionaisHtml = adicionais.length
+          ? `
                         <div style="margin-top:6px;">
                           <strong>Adicionais:</strong>
                           <ul style="margin:4px 0 0 18px;padding:0;">
                             ${adicionais
-                              .map(
-                                (adicional) => `
+            .map(
+              (adicional) => `
                               <li>
                                 ${adicional.nome}
                                 (+ ${formatarMoeda(adicional.preco)})
                               </li>
                             `,
-                              )
-                              .join("")}
+            )
+            .join("")}
                           </ul>
                         </div>
                       `
-            : "";
+          : "";
 
-          resumo.innerHTML += `
+        resumo.innerHTML += `
                     <div class="item-resumo">
 
                       <div class="item-cabecalho">
@@ -589,9 +543,8 @@
                       </div>
 
 
-                    ${
-                      adicionais.length
-                        ? `
+                    ${adicionais.length
+            ? `
                           <div class="item-adicionais">
 
                             <strong>Adicionais:</strong>
@@ -599,22 +552,22 @@
                             <ul>
 
                               ${adicionais
-                                .map(
-                                  (adicional) => `
+              .map(
+                (adicional) => `
                                     <li>
                                       ${adicional.nome}
                                       (+ ${formatarMoeda(adicional.preco)})
                                     </li>
                                   `,
-                                )
-                                .join("")}
+              )
+              .join("")}
 
                             </ul>
 
                           </div>
                           `
-                        : ""
-                    }
+            : ""
+          }
 
 
                       <div class="item-subtotal">
@@ -632,124 +585,124 @@
 
                     </div>
                     `;
-        });
+      });
 
-        recalcularTotal();
+      recalcularTotal();
+    }
+
+    async function pesquisarRuaCheckout() {
+      const texto = ruaEl.value.trim();
+
+      if (texto.length < 3) {
+        fecharSugestoesRua();
+
+        return;
       }
 
-      async function pesquisarRuaCheckout() {
-        const texto = ruaEl.value.trim();
+      try {
+        const resultados = await buscarEnderecos(texto);
 
-        if (texto.length < 3) {
-          fecharSugestoesRua();
+        renderizarSugestoesRua(resultados);
+      } catch (erro) {
+        console.error("Erro buscar ruas:", erro);
+      }
+    }
 
-          return;
-        }
+    function recalcularTotal() {
+      const tipo = tipoPedidoEl.value;
 
-        try {
-          const resultados = await buscarEnderecos(texto);
+      console.log("DEBUG DISTÂNCIA:", {
+        taxaPorDistancia: configuracoesLoja?.delivery?.taxaPorDistancia,
+        latitudeCliente,
+        longitudeCliente,
+        localizacaoLoja: configuracoesLoja?.localizacao,
+      });
 
-          renderizarSugestoesRua(resultados);
-        } catch (erro) {
-          console.error("Erro buscar ruas:", erro);
-        }
+      if (tipo === "Delivery") {
+        linhaTaxa.style.display = "block";
       }
 
-      function recalcularTotal() {
-        const tipo = tipoPedidoEl.value;
+      taxaEntrega = Number(taxaEntrega || 0);
+      valorSubtotal = Number(valorSubtotal || 0);
 
-        console.log("DEBUG DISTÂNCIA:", {
-          taxaPorDistancia: configuracoesLoja?.delivery?.taxaPorDistancia,
-          latitudeCliente,
-          longitudeCliente,
-          localizacaoLoja: configuracoesLoja?.localizacao,
-        });
+      valorTotal = valorSubtotal + taxaEntrega;
 
-        if (tipo === "Delivery") {
-          linhaTaxa.style.display = "block";
-        }
+      subtotalEl.innerText = valorSubtotal.toFixed(2);
+      taxaEntregaEl.innerText = taxaEntrega.toFixed(2).replace(".", ",");
+      totalEl.innerText = valorTotal.toFixed(2);
+      if (pagamentoMetodoEl.value === "DINHEIRO") {
+        atualizarTroco();
+      }
+    }
 
-        taxaEntrega = Number(taxaEntrega || 0);
-        valorSubtotal = Number(valorSubtotal || 0);
+    function atualizarCamposTipoPedido() {
+      const tipo = tipoPedidoEl.value;
 
-        valorTotal = valorSubtotal + taxaEntrega;
+      if (tipo === "Delivery") {
+        camposDelivery.classList.remove("hidden");
 
-        subtotalEl.innerText = valorSubtotal.toFixed(2);
-        taxaEntregaEl.innerText = taxaEntrega.toFixed(2).replace(".", ",");
-        totalEl.innerText = valorTotal.toFixed(2);
-        if (pagamentoMetodoEl.value === "DINHEIRO") {
-          atualizarTroco();
-        }
+        bairroEl.required = true;
+        ruaEl.required = true;
+        numeroEl.required = false;
+      } else {
+        camposDelivery.classList.add("hidden");
+
+        bairroEl.required = false;
+        ruaEl.required = false;
+        numeroEl.required = false;
+
+        bairroEl.value = "";
+        ruaEl.value = "";
+        numeroEl.value = "";
+        referenciaEl.value = "";
       }
 
-      function atualizarCamposTipoPedido() {
-        const tipo = tipoPedidoEl.value;
+      recalcularTotal();
+      atualizarEstimativaPedido();
+    }
 
-        if (tipo === "Delivery") {
-          camposDelivery.classList.remove("hidden");
+    function atualizarCampoTroco() {
+      const metodo = pagamentoMetodoEl.value;
 
-          bairroEl.required = true;
-          ruaEl.required = true;
-          numeroEl.required = false;
-        } else {
-          camposDelivery.classList.add("hidden");
-
-          bairroEl.required = false;
-          ruaEl.required = false;
-          numeroEl.required = false;
-
-          bairroEl.value = "";
-          ruaEl.value = "";
-          numeroEl.value = "";
-          referenciaEl.value = "";
-        }
-
-        recalcularTotal();
-        atualizarEstimativaPedido();
+      if (metodo === "DINHEIRO") {
+        campoTrocoParaEl.classList.remove("hidden");
+      } else {
+        campoTrocoParaEl.classList.add("hidden");
+        trocoParaEl.value = "";
       }
 
-      function atualizarCampoTroco() {
-        const metodo = pagamentoMetodoEl.value;
+      renderCarrinho();
+    }
 
-        if (metodo === "DINHEIRO") {
-          campoTrocoParaEl.classList.remove("hidden");
-        } else {
-          campoTrocoParaEl.classList.add("hidden");
-          trocoParaEl.value = "";
-        }
+    function atualizarEstimativaPedido() {
+      const el = document.getElementById("estimativaPedido");
 
-        renderCarrinho();
+      if (!el) return;
+
+      const tipo = tipoPedidoEl.value;
+
+      if (!tipo) {
+        el.style.display = "none";
+        return;
       }
 
-      function atualizarEstimativaPedido() {
-        const el = document.getElementById("estimativaPedido");
+      const estimativa = obterEstimativaPorTipo(configuracoesLoja, tipo);
 
-        if (!el) return;
+      const horarioFinal = calcularHorarioFinalEstimativa(
+        estimativa,
+        new Date(),
+      );
 
-        const tipo = tipoPedidoEl.value;
+      const dia = textoDiaEstimativa(horarioFinal, new Date());
 
-        if (!tipo) {
-          el.style.display = "none";
-          return;
-        }
+      const horario = formatarHorarioEstimativa(horarioFinal);
 
-        const estimativa = obterEstimativaPorTipo(configuracoesLoja, tipo);
+      const icone = tipo === "Retirada" ? "🛍️" : "🚚";
 
-        const horarioFinal = calcularHorarioFinalEstimativa(
-          estimativa,
-          new Date(),
-        );
+      const frase =
+        tipo === "Retirada" ? "Pronto para retirar até" : "Chegará até";
 
-        const dia = textoDiaEstimativa(horarioFinal, new Date());
-
-        const horario = formatarHorarioEstimativa(horarioFinal);
-
-        const icone = tipo === "Retirada" ? "🛍️" : "🚚";
-
-        const frase =
-          tipo === "Retirada" ? "Pronto para retirar até" : "Chegará até";
-
-        el.innerHTML = `
+      el.innerHTML = `
         <div class="fw-bold">
           ${icone} ${tipo === "Retirada" ? "Retirada" : "Entrega"}
         </div>
@@ -767,974 +720,957 @@
         </div>
       `;
 
-        el.style.display = "block";
+      el.style.display = "block";
+    }
+
+    function aplicarConfiguracoesLoja() {
+      const deliveryAtivo = configuracoesLoja?.delivery?.ativo ?? true;
+
+      const retiradaAtiva = configuracoesLoja?.delivery?.retirada ?? true;
+
+      const optionDelivery = tipoPedidoEl.querySelector(
+        'option[value="Delivery"]',
+      );
+
+      const optionRetirada = tipoPedidoEl.querySelector(
+        'option[value="Retirada"]',
+      );
+
+      if (optionDelivery) {
+        optionDelivery.disabled = !deliveryAtivo;
       }
 
-      function aplicarConfiguracoesLoja() {
-        const deliveryAtivo = configuracoesLoja?.delivery?.ativo ?? true;
-
-        const retiradaAtiva = configuracoesLoja?.delivery?.retirada ?? true;
-
-        const optionDelivery = tipoPedidoEl.querySelector(
-          'option[value="Delivery"]',
-        );
-
-        const optionRetirada = tipoPedidoEl.querySelector(
-          'option[value="Retirada"]',
-        );
-
-        if (optionDelivery) {
-          optionDelivery.disabled = !deliveryAtivo;
-        }
-
-        if (optionRetirada) {
-          optionRetirada.disabled = !retiradaAtiva;
-        }
-
-        if (!deliveryAtivo) {
-          tipoPedidoEl.value = "Retirada";
-        }
+      if (optionRetirada) {
+        optionRetirada.disabled = !retiradaAtiva;
       }
 
-      function aplicarPagamentos() {
-        const select = pagamentoMetodoEl;
+      if (!deliveryAtivo) {
+        tipoPedidoEl.value = "Retirada";
+      }
+    }
 
-        select.innerHTML = `
+    function aplicarPagamentos() {
+      const select = pagamentoMetodoEl;
+
+      select.innerHTML = `
               <option value="">Selecione</option>
             `;
 
-        const pagamentos = Array.isArray(configuracoesLoja?.pagamentos)
-          ? configuracoesLoja.pagamentos
-          : [];
+      const pagamentos = Array.isArray(configuracoesLoja?.pagamentos)
+        ? configuracoesLoja.pagamentos
+        : [];
 
-        pagamentos
-          .filter((pagamento) => pagamento.ativo)
-          .forEach((pagamento) => {
-            select.innerHTML += `
+      pagamentos
+        .filter((pagamento) => pagamento.ativo)
+        .forEach((pagamento) => {
+          select.innerHTML += `
                   <option value="${pagamento.id.toUpperCase()}">
                     ${pagamento.nome}
                   </option>
                 `;
-          });
+        });
+    }
+
+    function validarFormulario() {
+      const cliente = clienteEl.value.trim();
+      const telefone = telefoneEl.value.trim();
+      const tipo = tipoPedidoEl.value;
+      const rua = ruaEl.value.trim();
+      const numero = numeroEl.value.trim();
+      const pagamentoMetodo = pagamentoMetodoEl.value;
+      const telefoneWhatsapp = normalizarTelefone(telefone);
+
+      if (carrinho.length === 0) {
+        alert("Carrinho vazio!");
+        return false;
       }
 
-      function validarFormulario() {
-        const cliente = clienteEl.value.trim();
-        const telefone = telefoneEl.value.trim();
-        const tipo = tipoPedidoEl.value;
-        const rua = ruaEl.value.trim();
-        const numero = numeroEl.value.trim();
-        const pagamentoMetodo = pagamentoMetodoEl.value;
-        const telefoneWhatsapp = normalizarTelefone(telefone);
-
-        if (carrinho.length === 0) {
-          alert("Carrinho vazio!");
-          return false;
-        }
-
-        if (!cliente) {
-          alert("Preencha seu nome.");
-          clienteEl.focus();
-          return false;
-        }
-
-        if (!telefone) {
-          alert("Preencha seu telefone.");
-          telefoneEl.focus();
-          return false;
-        }
-
-        if (!telefoneEhValido(telefoneWhatsapp)) {
-          alert("Telefone inválido.");
-          telefoneEl.focus();
-          return false;
-        }
-
-        if (tipo === "Delivery" && !rua) {
-          alert("Preencha a rua.");
-          ruaEl.focus();
-          return false;
-        }
-
-        if (tipo === "Delivery" && !ruaSemNumeroEl.checked && !numero) {
-          alert("Informe o número ou marque 'Rua sem número'.");
-          numeroEl.focus();
-          return false;
-        }
-
-        if (
-          tipo === "Delivery" &&
-          ruaSemNumeroEl.checked &&
-          !referenciaEl.value.trim()
-        ) {
-          alert("Informe uma referência para localizar o endereço sem número.");
-
-          referenciaEl.focus();
-
-          return false;
-        }
-
-        if (!pagamentoMetodo) {
-          alert("Selecione a forma de pagamento.");
-          pagamentoMetodoEl.focus();
-          return false;
-        }
-
-        if (pagamentoMetodo === "DINHEIRO") {
-          const trocoPara = Number(trocoParaEl.value || valorTotal);
-
-          if (trocoPara < valorTotal) {
-            alert(
-              "O valor informado não pode ser menor que o total do pedido.",
-            );
-            trocoParaEl.focus();
-            return false;
-          }
-        }
-
-        return true;
+      if (!cliente) {
+        alert("Preencha seu nome.");
+        clienteEl.focus();
+        return false;
       }
 
-      function validarHorarioCheckout() {
-        const funcionamento = configuracoesLoja?.funcionamento || {};
+      if (!telefone) {
+        alert("Preencha seu telefone.");
+        telefoneEl.focus();
+        return false;
+      }
 
-        const aberto = isStoreOpen(funcionamento);
+      if (!telefoneEhValido(telefoneWhatsapp)) {
+        alert("Telefone inválido.");
+        telefoneEl.focus();
+        return false;
+      }
 
-        if (!aberto) {
+      if (tipo === "Delivery" && !rua) {
+        alert("Preencha a rua.");
+        ruaEl.focus();
+        return false;
+      }
+
+      if (tipo === "Delivery" && !ruaSemNumeroEl.checked && !numero) {
+        alert("Informe o número ou marque 'Rua sem número'.");
+        numeroEl.focus();
+        return false;
+      }
+
+      if (
+        tipo === "Delivery" &&
+        ruaSemNumeroEl.checked &&
+        !referenciaEl.value.trim()
+      ) {
+        alert("Informe uma referência para localizar o endereço sem número.");
+
+        referenciaEl.focus();
+
+        return false;
+      }
+
+      if (!pagamentoMetodo) {
+        alert("Selecione a forma de pagamento.");
+        pagamentoMetodoEl.focus();
+        return false;
+      }
+
+      if (pagamentoMetodo === "DINHEIRO") {
+        const trocoPara = Number(trocoParaEl.value || valorTotal);
+
+        if (trocoPara < valorTotal) {
           alert(
-            `A loja está fechada.\nHorário: ${funcionamento.abertura} às ${funcionamento.fechamento}`,
+            "O valor informado não pode ser menor que o total do pedido.",
           );
-
+          trocoParaEl.focus();
           return false;
         }
-
-        return true;
       }
 
-      // ======================================================
-      // LOCALIZAÇÃO ATUAL + GEOCODIFICAÇÃO REVERSA
-      // ======================================================
+      return true;
+    }
 
-      function normalizarTexto(texto) {
-        return String(texto || "")
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLowerCase()
-          .trim();
-      }
+    function validarHorarioCheckout() {
+      const funcionamento = configuracoesLoja?.funcionamento || {};
 
-      function calcularDistancia(lat1, lon1, lat2, lon2) {
-        if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) {
-          return null;
-        }
+      const aberto = isStoreOpen(funcionamento);
 
-        const R = 6371; // raio da Terra em km
-
-        const dLat = ((lat2 - lat1) * Math.PI) / 180;
-        const dLon = ((lon2 - lon1) * Math.PI) / 180;
-
-        const a =
-          Math.sin(dLat / 2) ** 2 +
-          Math.cos((lat1 * Math.PI) / 180) *
-            Math.cos((lat2 * Math.PI) / 180) *
-            Math.sin(dLon / 2) ** 2;
-
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-        return R * c;
-      }
-
-      function calcularTaxaPorDistancia(distanciaKm, configuracao) {
-        const faixas = configuracao?.faixas || [];
-
-        const faixasOrdenadas = [...faixas]
-          .map((faixa) => ({
-            limiteKm: Number(faixa.limiteKm),
-            taxa: Number(faixa.taxa),
-          }))
-          .filter(
-            (faixa) =>
-              Number.isFinite(faixa.limiteKm) &&
-              Number.isFinite(faixa.taxa) &&
-              faixa.limiteKm >= 0 &&
-              faixa.taxa >= 0,
-          )
-          .sort((a, b) => a.limiteKm - b.limiteKm);
-
-        const faixa = faixasOrdenadas.find(
-          (item) => distanciaKm <= item.limiteKm,
+      if (!aberto) {
+        alert(
+          `A loja está fechada.\nHorário: ${funcionamento.abertura} às ${funcionamento.fechamento}`,
         );
 
-        return faixa ? faixa.taxa : null;
+        return false;
       }
 
-      let numeroCalculoTaxa = 0;
+      return true;
+    }
 
-      async function calcularTaxaEntregaAutomatica() {
-        const idCalculo = ++numeroCalculoTaxa;
+    // ======================================================
+    // LOCALIZAÇÃO ATUAL + GEOCODIFICAÇÃO REVERSA
+    // ======================================================
 
-        calculandoTaxa = true;
+    function normalizarTexto(texto) {
+      return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
 
-        // Captura os dados deste cálculo para não misturar endereços.
-        const latitude = latitudeCliente;
-        const longitude = longitudeCliente;
+    function calcularDistancia(lat1, lon1, lat2, lon2) {
+      if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) {
+        return null;
+      }
 
-        try {
-          console.log("== calcularTaxaEntregaAutomatica ==");
+      const R = 6371; // raio da Terra em km
 
-          if (!configuracoesLoja?.delivery?.taxaPorDistancia) {
-            console.log("Saiu: taxaPorDistancia desativada");
-            return;
-          }
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
 
-          if (latitude == null || longitude == null) {
-            if (idCalculo !== numeroCalculoTaxa) return;
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos((lat1 * Math.PI) / 180) *
+        Math.cos((lat2 * Math.PI) / 180) *
+        Math.sin(dLon / 2) ** 2;
 
-            entregaDisponivel = false;
-            taxaEntrega = 0;
-            recalcularTotal();
-            return;
-          }
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
-          const loja = configuracoesLoja.localizacao;
+      return R * c;
+    }
 
-          if (
-            !Number.isFinite(Number(loja?.latitude)) ||
-            !Number.isFinite(Number(loja?.longitude))
-          ) {
-            throw new Error(
-              "A localização da loja não está configurada corretamente.",
-            );
-          }
+    function calcularTaxaPorDistancia(distanciaKm, configuracao) {
+      const faixas = configuracao?.faixas || [];
 
-          // Obtém a modalidade vigente considerando a data atual em São Paulo.
-          const configuracao = obterConfiguracaoEntregaEfetiva(
-            configuracoesLoja.delivery || {},
-          );
+      const faixasOrdenadas = [...faixas]
+        .map((faixa) => ({
+          limiteKm: Number(faixa.limiteKm),
+          taxa: Number(faixa.taxa),
+        }))
+        .filter(
+          (faixa) =>
+            Number.isFinite(faixa.limiteKm) &&
+            Number.isFinite(faixa.taxa) &&
+            faixa.limiteKm >= 0 &&
+            faixa.taxa >= 0,
+        )
+        .sort((a, b) => a.limiteKm - b.limiteKm);
 
-          const raioMaximo = Number(configuracao.raio ?? 7);
+      const faixa = faixasOrdenadas.find(
+        (item) => distanciaKm <= item.limiteKm,
+      );
 
-          console.log("Configuração efetiva da entrega:", configuracao);
+      return faixa ? faixa.taxa : null;
+    }
 
-          const coordenadasDestino = {
-            latitude,
-            longitude,
-          };
+    let numeroCalculoTaxa = 0;
 
-          const distancia = await calcularDistanciaBee({
-            origem: {
-              latitude: loja.latitude,
-              longitude: loja.longitude,
-            },
-            destino: coordenadasDestino,
-          });
+    async function calcularTaxaEntregaAutomatica() {
+      const idCalculo = ++numeroCalculoTaxa;
 
-          // Uma consulta mais recente começou enquanto esta estava aguardando.
+      calculandoTaxa = true;
+
+      // Captura os dados deste cálculo para não misturar endereços.
+      const latitude = latitudeCliente;
+      const longitude = longitudeCliente;
+
+      try {
+        console.log("== calcularTaxaEntregaAutomatica ==");
+
+        if (!configuracoesLoja?.delivery?.taxaPorDistancia) {
+          console.log("Saiu: taxaPorDistancia desativada");
+          return;
+        }
+
+        if (latitude == null || longitude == null) {
           if (idCalculo !== numeroCalculoTaxa) return;
 
-          if (!Number.isFinite(Number(distancia))) {
-            throw new Error("Não foi possível calcular uma distância válida.");
-          }
-
-          distanciaEntrega = Number(distancia);
-
-          console.log("DISTÂNCIA", distanciaEntrega);
-          console.log("MODALIDADE", configuracao.modo);
-          console.log("ORIGEM DA CONFIGURAÇÃO", configuracao.origem);
-          console.table(configuracao.faixas);
-
-          if (distanciaEntrega > raioMaximo) {
-            console.warn("Fora da área de entrega:", distanciaEntrega);
-
-            entregaDisponivel = false;
-            taxaEntrega = 0;
-
-            recalcularTotal();
-            return;
-          }
-
-          const taxa = calcularTaxaPorDistancia(distanciaEntrega, configuracao);
-
-          if (taxa == null) {
-            console.warn(
-              "Não fazemos entrega nessa distância:",
-              distanciaEntrega,
-            );
-
-            entregaDisponivel = false;
-            taxaEntrega = 0;
-
-            recalcularTotal();
-            return;
-          }
-
-          taxaEntrega = Number(taxa);
-          entregaDisponivel = true;
-
+          entregaDisponivel = false;
+          taxaEntrega = 0;
           recalcularTotal();
+          return;
+        }
 
-          console.log({
-            origem: loja,
-            destino: coordenadasDestino,
-            distancia: distanciaEntrega,
-            taxa,
-            modalidade: configuracao.modo,
-          });
-        } catch (erro) {
-          // Não deixa erros de cálculos antigos afetarem o cálculo atual.
-          if (idCalculo !== numeroCalculoTaxa) return;
+        const loja = configuracoesLoja.localizacao;
 
-          console.error("Erro ao calcular taxa de entrega:", erro);
+        if (
+          !Number.isFinite(Number(loja?.latitude)) ||
+          !Number.isFinite(Number(loja?.longitude))
+        ) {
+          throw new Error(
+            "A localização da loja não está configurada corretamente.",
+          );
+        }
+
+        // Obtém a modalidade vigente considerando a data atual em São Paulo.
+        const configuracao = obterConfiguracaoEntregaEfetiva(
+          configuracoesLoja.delivery || {},
+        );
+
+        const raioMaximo = Number(configuracao.raio ?? 7);
+
+        console.log("Configuração efetiva da entrega:", configuracao);
+
+        const coordenadasDestino = {
+          latitude,
+          longitude,
+        };
+
+        const distancia = await calcularDistanciaBee({
+          origem: {
+            latitude: loja.latitude,
+            longitude: loja.longitude,
+          },
+          destino: coordenadasDestino,
+        });
+
+        // Uma consulta mais recente começou enquanto esta estava aguardando.
+        if (idCalculo !== numeroCalculoTaxa) return;
+
+        if (!Number.isFinite(Number(distancia))) {
+          throw new Error("Não foi possível calcular uma distância válida.");
+        }
+
+        distanciaEntrega = Number(distancia);
+
+        console.log("DISTÂNCIA", distanciaEntrega);
+        console.log("MODALIDADE", configuracao.modo);
+        console.log("ORIGEM DA CONFIGURAÇÃO", configuracao.origem);
+        console.table(configuracao.faixas);
+
+        if (distanciaEntrega > raioMaximo) {
+          console.warn("Fora da área de entrega:", distanciaEntrega);
 
           entregaDisponivel = false;
           taxaEntrega = 0;
 
           recalcularTotal();
-        } finally {
-          if (idCalculo === numeroCalculoTaxa) {
-            calculandoTaxa = false;
-          }
-        }
-      }
-
-      async function buscarEnderecoPorCoordenadas(lat, lon) {
-        const url =
-          `https://nominatim.openstreetmap.org/reverse?` +
-          `format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`;
-
-        const resposta = await fetch(url, {
-          headers: {
-            Accept: "application/json",
-          },
-        });
-
-        if (!resposta.ok) {
-          throw new Error("Erro na geocodificação");
-        }
-
-        return await resposta.json();
-      }
-
-      async function buscarCoordenadasEndereco(
-        rua,
-        bairro,
-        cidade,
-        estado,
-        cep,
-        numero = "",
-      ) {
-        const consultas = [
-          `${rua}, ${numero}, ${bairro}, ${cidade}, ${estado}, ${cep}, Brasil`,
-          `${rua}, ${bairro}, ${cidade}, ${estado}, Brasil`,
-          `${rua}, ${cidade}, ${estado}, Brasil`,
-        ];
-
-        for (const endereco of consultas) {
-          console.log("ENDEREÇO BUSCADO:", endereco);
-
-          try {
-            const resposta = await fetch(
-              "https://photon.komoot.io/api/?" +
-                new URLSearchParams({
-                  q: endereco,
-                  limit: 1,
-                }),
-            );
-
-            const dados = await resposta.json();
-
-            if (dados.features?.length) {
-              const feature = dados.features[0];
-
-              return {
-                latitude: feature.geometry.coordinates[1],
-                longitude: feature.geometry.coordinates[0],
-              };
-            }
-
-            console.log("RESPOSTA NOMINATIM:", dados);
-
-            if (dados.length) {
-              const resultado = dados[0];
-
-              console.log("RETORNO NOMINATIM:", resultado);
-
-              // rejeita resultados muito genéricos
-              if (
-                [
-                  "city",
-                  "town",
-                  "village",
-                  "municipality",
-                  "administrative",
-                  "boundary",
-                ].includes(resultado.type)
-              ) {
-                console.warn(
-                  "Resultado genérico descartado:",
-                  resultado.display_name,
-                );
-
-                continue;
-              }
-
-              const coordenadas = {
-                latitude: Number(resultado.lat),
-                longitude: Number(resultado.lon),
-              };
-
-              latitudeCliente = coordenadas.latitude;
-              longitudeCliente = coordenadas.longitude;
-
-              return coordenadas;
-            }
-          } catch (error) {
-            console.error("Erro no geocoding:", error);
-          }
-        }
-
-        console.error("Não foi possível encontrar coordenadas:", consultas);
-
-        return null;
-      }
-
-      async function buscarCEP(cep) {
-        latitudeCliente = null;
-        longitudeCliente = null;
-
-        const numeroCEP = cep.replace(/\D/g, "");
-
-        if (numeroCEP.length !== 8) {
           return;
         }
 
-        const resposta = await fetch(
-          `https://viacep.com.br/ws/${numeroCEP}/json/`,
-        );
+        const taxa = calcularTaxaPorDistancia(distanciaEntrega, configuracao);
 
-        const dados = await resposta.json();
-
-        if (dados.erro) {
-          alert("CEP não encontrado.");
-          return;
-        }
-
-        ruaEl.value = dados.logradouro || "";
-        bairroEl.value = dados.bairro || "";
-
-        let coordenadas = null;
-
-        if (
-          dados.logradouro &&
-          dados.logradouro.toLowerCase() !== "área rural"
-        ) {
-          coordenadas = await buscarCoordenadasEndereco(
-            dados.logradouro,
-            dados.bairro,
-            dados.localidade,
-            dados.uf,
-            numeroCEP,
-            numeroEl.value,
-          );
-        } else {
-          console.warn("CEP rural sem coordenada exata:", {
-            cep: numeroCEP,
-            bairro: dados.bairro,
-            cidade: dados.localidade,
-          });
-
-          alert(
-            "Este CEP não possui localização exata. Use o botão 'Usar localização atual'.",
+        if (taxa == null) {
+          console.warn(
+            "Não fazemos entrega nessa distância:",
+            distanciaEntrega,
           );
 
+          entregaDisponivel = false;
+          taxaEntrega = 0;
+
+          recalcularTotal();
           return;
         }
 
-        if (!coordenadas) {
-          alert("Não foi possível localizar este endereço no mapa.");
+        taxaEntrega = Number(taxa);
+        entregaDisponivel = true;
 
-          return;
-        }
+        recalcularTotal();
 
-        latitudeCliente = coordenadas.latitude;
-        longitudeCliente = coordenadas.longitude;
-
-        console.log("COORDENADAS APÓS CEP:", {
-          latitudeCliente,
-          longitudeCliente,
+        console.log({
+          origem: loja,
+          destino: coordenadasDestino,
+          distancia: distanciaEntrega,
+          taxa,
+          modalidade: configuracao.modo,
         });
+      } catch (erro) {
+        // Não deixa erros de cálculos antigos afetarem o cálculo atual.
+        if (idCalculo !== numeroCalculoTaxa) return;
 
-        await calcularTaxaEntregaAutomatica();
+        console.error("Erro ao calcular taxa de entrega:", erro);
+
+        entregaDisponivel = false;
+        taxaEntrega = 0;
+
+        recalcularTotal();
+      } finally {
+        if (idCalculo === numeroCalculoTaxa) {
+          calculandoTaxa = false;
+        }
+      }
+    }
+
+    async function buscarEnderecoPorCoordenadas(lat, lon) {
+      const url =
+        `https://nominatim.openstreetmap.org/reverse?` +
+        `format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`;
+
+      const resposta = await fetch(url, {
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      if (!resposta.ok) {
+        throw new Error("Erro na geocodificação");
       }
 
-      async function usarLocalizacaoAtual() {
-        console.log("Entrou em usarLocalizacaoAtual");
+      return await resposta.json();
+    }
 
-        if (!navigator.geolocation) {
-          alert("Seu navegador não suporta localização.");
-          return;
-        }
+    async function buscarCoordenadasEndereco(
+      rua,
+      bairro,
+      cidade,
+      estado,
+      cep,
+      numero = "",
+    ) {
+      const consultas = [
+        `${rua}, ${numero}, ${bairro}, ${cidade}, ${estado}, ${cep}, Brasil`,
+        `${rua}, ${bairro}, ${cidade}, ${estado}, Brasil`,
+        `${rua}, ${cidade}, ${estado}, Brasil`,
+      ];
 
-        statusLocalizacaoEl.innerText = "Obtendo localização...";
+      for (const endereco of consultas) {
+        console.log("ENDEREÇO BUSCADO:", endereco);
 
-        navigator.geolocation.getCurrentPosition(
-          async (posicao) => {
-            try {
-              latitudeCliente = posicao.coords.latitude;
+        try {
+          const resposta = await fetch(
+            "https://photon.komoot.io/api/?" +
+            new URLSearchParams({
+              q: endereco,
+              limit: 1,
+            }),
+          );
 
-              longitudeCliente = posicao.coords.longitude;
+          const dados = await resposta.json();
 
-              const dados = await buscarEnderecoPorCoordenadas(
-                latitudeCliente,
-                longitudeCliente,
+          if (dados.features?.length) {
+            const feature = dados.features[0];
+
+            return {
+              latitude: feature.geometry.coordinates[1],
+              longitude: feature.geometry.coordinates[0],
+            };
+          }
+
+          console.log("RESPOSTA NOMINATIM:", dados);
+
+          if (dados.length) {
+            const resultado = dados[0];
+
+            console.log("RETORNO NOMINATIM:", resultado);
+
+            // rejeita resultados muito genéricos
+            if (
+              [
+                "city",
+                "town",
+                "village",
+                "municipality",
+                "administrative",
+                "boundary",
+              ].includes(resultado.type)
+            ) {
+              console.warn(
+                "Resultado genérico descartado:",
+                resultado.display_name,
               );
 
-              const endereco = dados.address || {};
-
-              const bairro =
-                endereco.suburb ||
-                endereco.neighbourhood ||
-                endereco.city_district ||
-                "";
-
-              const rua = endereco.road || endereco.pedestrian || "";
-
-              const numero = endereco.house_number || "";
-
-              if (rua) {
-                ruaEl.value = rua;
-
-                if (numero) {
-                  numeroEl.value = numero;
-                }
-              }
-
-              bairroEl.value = bairro || "";
-
-              console.log(dados.address);
-
-              // NÃO tenta descobrir bairro pelo Nominatim
-              // O cliente escolherá manualmente no campo bairro
-
-              await calcularTaxaEntregaAutomatica();
-
-              statusLocalizacaoEl.innerText =
-                "Localização encontrada! Confirme o bairro e número.";
-
-              setTimeout(() => {
-                statusLocalizacaoEl.innerText = "";
-              }, 5000);
-            } catch (erro) {
-              console.error("Erro ao converter localização:", erro);
-
-              statusLocalizacaoEl.innerText =
-                "Não foi possível obter sua localização.";
+              continue;
             }
-          },
 
-          (erro) => {
-            console.error("Erro localização:", erro);
+            const coordenadas = {
+              latitude: Number(resultado.lat),
+              longitude: Number(resultado.lon),
+            };
+
+            latitudeCliente = coordenadas.latitude;
+            longitudeCliente = coordenadas.longitude;
+
+            return coordenadas;
+          }
+        } catch (error) {
+          console.error("Erro no geocoding:", error);
+        }
+      }
+
+      console.error("Não foi possível encontrar coordenadas:", consultas);
+
+      return null;
+    }
+
+    async function buscarCEP(cep) {
+      latitudeCliente = null;
+      longitudeCliente = null;
+
+      const numeroCEP = cep.replace(/\D/g, "");
+
+      if (numeroCEP.length !== 8) {
+        return;
+      }
+
+      const resposta = await fetch(
+        `https://viacep.com.br/ws/${numeroCEP}/json/`,
+      );
+
+      const dados = await resposta.json();
+
+      if (dados.erro) {
+        alert("CEP não encontrado.");
+        return;
+      }
+
+      ruaEl.value = dados.logradouro || "";
+      bairroEl.value = dados.bairro || "";
+
+      let coordenadas = null;
+
+      if (
+        dados.logradouro &&
+        dados.logradouro.toLowerCase() !== "área rural"
+      ) {
+        coordenadas = await buscarCoordenadasEndereco(
+          dados.logradouro,
+          dados.bairro,
+          dados.localidade,
+          dados.uf,
+          numeroCEP,
+          numeroEl.value,
+        );
+      } else {
+        console.warn("CEP rural sem coordenada exata:", {
+          cep: numeroCEP,
+          bairro: dados.bairro,
+          cidade: dados.localidade,
+        });
+
+        alert(
+          "Este CEP não possui localização exata. Use o botão 'Usar localização atual'.",
+        );
+
+        return;
+      }
+
+      if (!coordenadas) {
+        alert("Não foi possível localizar este endereço no mapa.");
+
+        return;
+      }
+
+      latitudeCliente = coordenadas.latitude;
+      longitudeCliente = coordenadas.longitude;
+
+      console.log("COORDENADAS APÓS CEP:", {
+        latitudeCliente,
+        longitudeCliente,
+      });
+
+      await calcularTaxaEntregaAutomatica();
+    }
+
+    async function usarLocalizacaoAtual() {
+      console.log("Entrou em usarLocalizacaoAtual");
+
+      if (!navigator.geolocation) {
+        alert("Seu navegador não suporta localização.");
+        return;
+      }
+
+      statusLocalizacaoEl.innerText = "Obtendo localização...";
+
+      navigator.geolocation.getCurrentPosition(
+        async (posicao) => {
+          try {
+            latitudeCliente = posicao.coords.latitude;
+
+            longitudeCliente = posicao.coords.longitude;
+
+            const dados = await buscarEnderecoPorCoordenadas(
+              latitudeCliente,
+              longitudeCliente,
+            );
+
+            const endereco = dados.address || {};
+
+            const bairro =
+              endereco.suburb ||
+              endereco.neighbourhood ||
+              endereco.city_district ||
+              "";
+
+            const rua = endereco.road || endereco.pedestrian || "";
+
+            const numero = endereco.house_number || "";
+
+            if (rua) {
+              ruaEl.value = rua;
+
+              if (numero) {
+                numeroEl.value = numero;
+              }
+            }
+
+            bairroEl.value = bairro || "";
+
+            console.log(dados.address);
+
+            // NÃO tenta descobrir bairro pelo Nominatim
+            // O cliente escolherá manualmente no campo bairro
+
+            await calcularTaxaEntregaAutomatica();
+
+            statusLocalizacaoEl.innerText =
+              "Localização encontrada! Confirme o bairro e número.";
+
+            setTimeout(() => {
+              statusLocalizacaoEl.innerText = "";
+            }, 5000);
+          } catch (erro) {
+            console.error("Erro ao converter localização:", erro);
 
             statusLocalizacaoEl.innerText =
               "Não foi possível obter sua localização.";
-          },
+          }
+        },
 
-          {
-            enableHighAccuracy: true,
-            timeout: 10000,
-            maximumAge: 0,
-          },
-        );
+        (erro) => {
+          console.error("Erro localização:", erro);
+
+          statusLocalizacaoEl.innerText =
+            "Não foi possível obter sua localização.";
+        },
+
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0,
+        },
+      );
+    }
+
+    async function finalizarPedido(event) {
+      console.log("CHECKOUT: iniciou");
+
+      try {
+        console.log("CHECKOUT: garantindo autenticação...");
+        const usuario = await garantirClienteAuth();
+        console.log("CHECKOUT: usuário:", usuario.uid);
+        console.log("CHECKOUT: provider:", usuario.providerData);
+      } catch (erro) {
+        console.error("ERRO NA AUTENTICAÇÃO:", erro);
+        alert("Erro na autenticação: " + (erro?.message || erro));
+        return;
       }
+      event.preventDefault();
 
-      async function finalizarPedido(event) {
-        console.log("CHECKOUT: iniciou");
+      if (!validarHorarioCheckout()) return;
 
-        try {
-          console.log("CHECKOUT: garantindo autenticação...");
-          const usuario = await garantirClienteAuth();
-          console.log("CHECKOUT: usuário:", usuario.uid);
-          console.log("CHECKOUT: provider:", usuario.providerData);
-        } catch (erro) {
-          console.error("ERRO NA AUTENTICAÇÃO:", erro);
-          alert("Erro na autenticação: " + (erro?.message || erro));
-          return;
-        }
-        event.preventDefault();
+      if (!validarFormulario()) return;
 
-        if (!validarHorarioCheckout()) return;
+      const clienteAuth = await garantirClienteAuth();
 
-        if (!validarFormulario()) return;
+      console.log("AUTH CHECKOUT:", {
+        uid: clienteAuth?.uid,
+        isAnonymous: clienteAuth?.isAnonymous,
+        providerData: clienteAuth?.providerData,
+      });
 
-        const clienteAuth = await garantirClienteAuth();
+      const tipo = tipoPedidoEl.value;
 
-        console.log("AUTH CHECKOUT:", {
-          uid: clienteAuth?.uid,
-          isAnonymous: clienteAuth?.isAnonymous,
-          providerData: clienteAuth?.providerData,
-        });
+      // VALIDAÇÃO DA TAXA DE ENTREGA
+      if (tipo === "Delivery") {
+        const taxa = Number(taxaEntrega);
 
-        const tipo = tipoPedidoEl.value;
-
-        // VALIDAÇÃO DA TAXA DE ENTREGA
-        if (tipo === "Delivery") {
-          const taxa = Number(taxaEntrega);
-
-          if (!Number.isFinite(taxa) || taxa <= 0) {
-            console.error("Delivery bloqueado: taxa de entrega inválida.", {
-              taxaEntrega,
-              distanciaEntrega,
-              latitudeCliente,
-              longitudeCliente,
-              entregaDisponivel,
-            });
-
-            const desejaContato = confirm(
-              "Não foi possível calcular a taxa de entrega.\n\n" +
-                "Verifique o endereço informado ou tente novamente.\n\n" +
-                "Se o problema continuar, você pode entrar em contato pelo WhatsApp.",
-            );
-
-            if (desejaContato) {
-              window.open(
-                "https://wa.me/5519992522781?text=Olá!%20Estou%20tentando%20fazer%20um%20pedido%20pelo%20site%2C%20mas%20não%20foi%20possível%20calcular%20a%20taxa%20de%20entrega.",
-                "_blank",
-              );
-            }
-
-            return;
-          }
-        }
-
-        // VALIDAÇÃO DELIVERY - EXIGE COORDENADAS
-        if (tipo === "Delivery") {
-          if (latitudeCliente == null || longitudeCliente == null) {
-            console.error("Delivery sem coordenadas:", {
-              latitudeCliente,
-              longitudeCliente,
-              rua: ruaEl.value,
-              cep: cepEl.value,
-            });
-
-            alert(
-              "Não foi possível localizar seu endereço. Use o botão 'Usar localização atual'.",
-            );
-
-            return;
-          }
-
-          if (!distanciaEntrega || distanciaEntrega <= 0) {
-            console.error("Delivery sem distância calculada:", {
-              distanciaEntrega,
-              latitudeCliente,
-              longitudeCliente,
-            });
-
-            alert("A distância de entrega ainda não foi calculada.");
-
-            return;
-          }
-        }
-
-        const telefoneWhatsapp = normalizarTelefone(telefoneEl.value.trim());
-
-        const telefoneFormatado = formatarTelefone(telefoneWhatsapp);
-
-        const numeroPedido = Date.now().toString().slice(-6);
-
-        try {
-          console.log("SALVANDO CLIENTE...");
-
-          await salvarCliente({
-            nome: clienteEl.value.trim(),
-
-            telefone: telefoneFormatado,
-
-            endereco:
-              tipo === "Delivery"
-                ? {
-                    cep: cepEl.value,
-                    rua: ruaEl.value.trim(),
-                    numero: numeroEl.value.trim(),
-                    complemento: referenciaEl.value.trim(),
-                  }
-                : null,
+        if (!Number.isFinite(taxa) || taxa <= 0) {
+          console.error("Delivery bloqueado: taxa de entrega inválida.", {
+            taxaEntrega,
+            distanciaEntrega,
+            latitudeCliente,
+            longitudeCliente,
+            entregaDisponivel,
           });
 
-          console.log("CLIENTE SALVO COM SUCESSO");
-        } catch (erro) {
-          console.error("ERRO AO SALVAR CLIENTE:", erro);
-          console.error("CODE:", erro?.code);
-          console.error("MESSAGE:", erro?.message);
+          const desejaContato = confirm(
+            "Não foi possível calcular a taxa de entrega.\n\n" +
+            "Verifique o endereço informado ou tente novamente.\n\n" +
+            "Se o problema continuar, você pode entrar em contato pelo WhatsApp.",
+          );
+
+          if (desejaContato) {
+            window.open(
+              "https://wa.me/5519992522781?text=Olá!%20Estou%20tentando%20fazer%20um%20pedido%20pelo%20site%2C%20mas%20não%20foi%20possível%20calcular%20a%20taxa%20de%20entrega.",
+              "_blank",
+            );
+          }
+
+          return;
+        }
+      }
+
+      // VALIDAÇÃO DELIVERY - EXIGE COORDENADAS
+      if (tipo === "Delivery") {
+        if (latitudeCliente == null || longitudeCliente == null) {
+          console.error("Delivery sem coordenadas:", {
+            latitudeCliente,
+            longitudeCliente,
+            rua: ruaEl.value,
+            cep: cepEl.value,
+          });
 
           alert(
-            "Erro ao salvar os dados do cliente:\n" + (erro?.message || erro),
+            "Não foi possível localizar seu endereço. Use o botão 'Usar localização atual'.",
           );
 
           return;
         }
 
-        const itensPedido = carrinho.map((item) => {
-          const quantidade = Number(item.quantidade || 1);
-          let precoBase;
+        if (!distanciaEntrega || distanciaEntrega <= 0) {
+          console.error("Delivery sem distância calculada:", {
+            distanciaEntrega,
+            latitudeCliente,
+            longitudeCliente,
+          });
 
-          if (item.promocao && pagamentoMetodoEl.value.includes("CARTAO")) {
-            precoBase = Number(item.precoOriginal || 0);
-          } else {
-            precoBase = Number(item.precoBase ?? item.preco ?? item.valor ?? 0);
-          }
-          const valorUnitario = Number(
-            item.valorUnitario ?? item.valor ?? item.preco ?? 0,
-          );
+          alert("A distância de entrega ainda não foi calculada.");
 
-          const adicionais = item.personalizados?.adicionais || [];
+          return;
+        }
+      }
 
-          const observacaoItem = item.personalizados?.observacao || "";
+      const telefoneWhatsapp = normalizarTelefone(telefoneEl.value.trim());
 
-          const acrescimoAdicionais = adicionais.reduce(
-            (total, adicional) => total + Number(adicional.preco || 0),
-            0,
-          );
+      const telefoneFormatado = formatarTelefone(telefoneWhatsapp);
 
-          return {
-            produtoId: item.produtoId || item.id || null,
-            nome: item.nome || "Item",
+      const numeroPedido = Date.now().toString().slice(-6);
 
-            quantidade,
-            precoBase,
-            valorUnitario,
-            subtotal: quantidade * valorUnitario,
+      try {
+        console.log("SALVANDO CLIENTE...");
 
+        await salvarCliente({
+          nome: clienteEl.value.trim(),
+
+          telefone: telefoneFormatado,
+
+          endereco:
+            tipo === "Delivery"
+              ? {
+                cep: cepEl.value,
+                rua: ruaEl.value.trim(),
+                numero: numeroEl.value.trim(),
+                complemento: referenciaEl.value.trim(),
+              }
+              : null,
+        });
+
+        console.log("CLIENTE SALVO COM SUCESSO");
+      } catch (erro) {
+        console.error("ERRO AO SALVAR CLIENTE:", erro);
+        console.error("CODE:", erro?.code);
+        console.error("MESSAGE:", erro?.message);
+
+        alert(
+          "Erro ao salvar os dados do cliente:\n" + (erro?.message || erro),
+        );
+
+        return;
+      }
+
+      const itensPedido = carrinho.map((item) => {
+        const quantidade = Number(item.quantidade || 1);
+        let precoBase;
+
+        if (item.promocao && pagamentoMetodoEl.value.includes("CARTAO")) {
+          precoBase = Number(item.precoOriginal || 0);
+        } else {
+          precoBase = Number(item.precoBase ?? item.preco ?? item.valor ?? 0);
+        }
+        const valorUnitario = Number(
+          item.valorUnitario ?? item.valor ?? item.preco ?? 0,
+        );
+
+        const adicionais = item.personalizados?.adicionais || [];
+
+        const observacaoItem = item.personalizados?.observacao || "";
+
+        const acrescimoAdicionais = adicionais.reduce(
+          (total, adicional) => total + Number(adicional.preco || 0),
+          0,
+        );
+
+        return {
+          produtoId: item.produtoId || item.id || null,
+          nome: item.nome || "Item",
+
+          quantidade,
+          precoBase,
+          valorUnitario,
+          subtotal: quantidade * valorUnitario,
+
+          adicionais: adicionais.map((adicional) => ({
+            id: adicional.id,
+            nome: adicional.nome,
+            preco: Number(adicional.preco || 0),
+          })),
+
+          personalizados: {
             adicionais: adicionais.map((adicional) => ({
               id: adicional.id,
               nome: adicional.nome,
               preco: Number(adicional.preco || 0),
             })),
-
-            personalizados: {
-              adicionais: adicionais.map((adicional) => ({
-                id: adicional.id,
-                nome: adicional.nome,
-                preco: Number(adicional.preco || 0),
-              })),
-              observacao: observacaoItem,
-            },
-
-            observacaoItem,
-
-            acrescimoAdicionais,
-          };
-        });
-        console.log("COORDENADAS ANTES DE FINALIZAR:", {
-          latitudeCliente,
-          longitudeCliente,
-          taxaEntrega,
-          distanciaEntrega,
-        });
-
-        let taxaFinal = 0;
-
-        if (tipo === "Delivery") {
-          taxaFinal = Number(taxaEntrega || 0);
-        }
-
-        console.log({
-          rua: ruaEl.value,
-          numero: numeroEl.value,
-          bairro: bairroEl.value,
-          latitudeCliente,
-          longitudeCliente,
-          taxaEntrega: taxaFinal,
-          valorSubtotal,
-          valorTotal: valorSubtotal + taxaFinal,
-        });
-
-        const estimativaTempo = obterEstimativaPorTipo(configuracoesLoja, tipo);
-
-        const pedido = {
-          numeroPedido,
-          origem: "CLIENTE_WEB",
-
-          cliente: clienteEl.value.trim(),
-          telefone: telefoneFormatado,
-          telefoneWhatsapp,
-
-          tipo,
-          status: "RECEBIDO",
-
-          estimativaTempo: {
-            tipo: estimativaTempo.tipo,
-            minimo: estimativaTempo.minimo,
-            maximo: estimativaTempo.maximo,
+            observacao: observacaoItem,
           },
 
-          pagamentoMetodo: pagamentoMetodoEl.value,
-          pagamentoStatus: "PENDENTE",
-          trocoPara:
-            pagamentoMetodoEl.value === "DINHEIRO"
-              ? trocoParaEl.value.trim() === ""
-                ? null
-                : Number(trocoParaEl.value)
-              : null,
+          observacaoItem,
 
-          taxaEntrega: taxaFinal,
-          endereco: {
-            cep: cepEl.value,
-            bairro: bairroEl.value.trim(),
-            rua: ruaEl.value.trim(),
-            numero: numeroEl.value.trim(),
-            complemento: referenciaEl.value.trim(),
-          },
-
-          referencia: tipo === "Delivery" ? referenciaEl.value.trim() : "",
-
-          latitude: tipo === "Delivery" ? latitudeCliente : null,
-
-          longitude: tipo === "Delivery" ? longitudeCliente : null,
-
-          distanciaEntrega: tipo === "Delivery" ? distanciaEntrega : null,
-
-          taxaEntrega: taxaFinal,
-
-          observacoes: observacoesEl.value.trim(),
-
-          itens: itensPedido,
-
-          valorSubtotal,
-          valorTotal: valorSubtotal + taxaFinal,
-
-          mesaId: null,
-
-          ultimoStatusNotificado: null,
-
-          impresso: false,
-          impressoEm: null,
+          acrescimoAdicionais,
         };
+      });
+      console.log("COORDENADAS ANTES DE FINALIZAR:", {
+        latitudeCliente,
+        longitudeCliente,
+        taxaEntrega,
+        distanciaEntrega,
+      });
 
-        try {
-          console.log("SALVANDO PEDIDO", {
-            taxaEntrega,
-            latitudeCliente,
-            longitudeCliente,
-            endereco: pedido.endereco,
-          });
+      let taxaFinal = 0;
 
-          console.log("PEDIDO FINAL:", pedido);
-
-          let docRef;
-
-          try {
-            console.log("TESTE 1: criando pedido...");
-            docRef = await criarPedido(pedido);
-            console.log("TESTE 1 OK: pedido criado:", docRef.id);
-          } catch (erro) {
-            console.error("TESTE 1 FALHOU:", erro);
-            console.error("CODE:", erro?.code);
-            console.error("MESSAGE:", erro?.message);
-            throw erro;
-          }
-
-          alert("Pedido enviado com sucesso!");
-
-          localStorage.removeItem("mesaFacilCarrinho");
-
-          window.location.href = `./status.html?id=${docRef.id}`;
-        } catch (erro) {
-          console.error("Erro ao finalizar pedido:", erro);
-          alert("Não foi possível finalizar o pedido.");
-        }
+      if (tipo === "Delivery") {
+        taxaFinal = Number(taxaEntrega || 0);
       }
 
-      async function init() {
+      console.log({
+        rua: ruaEl.value,
+        numero: numeroEl.value,
+        bairro: bairroEl.value,
+        latitudeCliente,
+        longitudeCliente,
+        taxaEntrega: taxaFinal,
+        valorSubtotal,
+        valorTotal: valorSubtotal + taxaFinal,
+      });
+
+      const estimativaTempo = obterEstimativaPorTipo(configuracoesLoja, tipo);
+
+      const pedido = {
+        numeroPedido,
+        origem: "CLIENTE_WEB",
+
+        cliente: clienteEl.value.trim(),
+        telefone: telefoneFormatado,
+        telefoneWhatsapp,
+
+        tipo,
+        status: "RECEBIDO",
+
+        estimativaTempo: {
+          tipo: estimativaTempo.tipo,
+          minimo: estimativaTempo.minimo,
+          maximo: estimativaTempo.maximo,
+        },
+
+        pagamentoMetodo: pagamentoMetodoEl.value,
+        pagamentoStatus: "PENDENTE",
+        trocoPara:
+          pagamentoMetodoEl.value === "DINHEIRO"
+            ? trocoParaEl.value.trim() === ""
+              ? null
+              : Number(trocoParaEl.value)
+            : null,
+
+        taxaEntrega: taxaFinal,
+        endereco: {
+          cep: cepEl.value,
+          bairro: bairroEl.value.trim(),
+          rua: ruaEl.value.trim(),
+          numero: numeroEl.value.trim(),
+          complemento: referenciaEl.value.trim(),
+        },
+
+        referencia: tipo === "Delivery" ? referenciaEl.value.trim() : "",
+
+        latitude: tipo === "Delivery" ? latitudeCliente : null,
+
+        longitude: tipo === "Delivery" ? longitudeCliente : null,
+
+        distanciaEntrega: tipo === "Delivery" ? distanciaEntrega : null,
+
+        taxaEntrega: taxaFinal,
+
+        observacoes: observacoesEl.value.trim(),
+
+        itens: itensPedido,
+
+        valorSubtotal,
+        valorTotal: valorSubtotal + taxaFinal,
+
+        mesaId: null,
+
+        ultimoStatusNotificado: null,
+
+        impresso: false,
+        impressoEm: null,
+      };
+
+      try {
+        console.log("SALVANDO PEDIDO", {
+          taxaEntrega,
+          latitudeCliente,
+          longitudeCliente,
+          endereco: pedido.endereco,
+        });
+
+        console.log("PEDIDO FINAL:", pedido);
+
+        let docRef;
+
         try {
-          await garantirClienteAuth();
+          console.log("TESTE 1: criando pedido...");
+          docRef = await criarPedido(pedido);
+          console.log("TESTE 1 OK: pedido criado:", docRef.id);
+        } catch (erro) {
+          console.error("TESTE 1 FALHOU:", erro);
+          console.error("CODE:", erro?.code);
+          console.error("MESSAGE:", erro?.message);
+          throw erro;
+        }
 
-          configuracoesLoja = await buscarConfiguracoes();
+        alert("Pedido enviado com sucesso!");
 
-          if (configuracoesLoja?.delivery) {
-            const configuracaoEfetiva = obterConfiguracaoEntregaEfetiva(
-              configuracoesLoja.delivery,
-            );
+        localStorage.removeItem("mesaFacilCarrinho");
 
-            console.log("Modalidade de entrega vigente:", {
-              modo: configuracaoEfetiva.modo,
-              origem: configuracaoEfetiva.origem,
-              data: configuracaoEfetiva.data,
-              dia: configuracaoEfetiva.dia,
-            });
+        window.location.href = `./status.html?id=${docRef.id}`;
+      } catch (erro) {
+        console.error("Erro ao finalizar pedido:", erro);
+        alert("Não foi possível finalizar o pedido.");
+      }
+    }
+
+    async function init() {
+      try {
+        await garantirClienteAuth();
+
+        configuracoesLoja = await buscarConfiguracoes();
+
+        ouvirConfiguracoes((configAtualizada) => {
+          if (!configAtualizada) return;
+
+          configuracoesLoja = configAtualizada;
+
+          console.log(
+            "Configurações atualizadas pelo Firestore:",
+            configuracoesLoja
+          );
+
+          if (
+            tipoPedidoEl.value === "Delivery" &&
+            latitudeCliente != null &&
+            longitudeCliente != null
+          ) {
+            calcularTaxaEntregaAutomatica();
           }
+        });
 
-          aplicarPagamentos();
-          aplicarConfiguracoesLoja();
+        if (configuracoesLoja?.delivery) {
+          const configuracaoEfetiva = obterConfiguracaoEntregaEfetiva(
+            configuracoesLoja.delivery,
+          );
 
-          console.log("Configurações da loja:", configuracoesLoja);
+          console.log("Modalidade de entrega vigente:", {
+            modo: configuracaoEfetiva.modo,
+            origem: configuracaoEfetiva.origem,
+            data: configuracaoEfetiva.data,
+            dia: configuracaoEfetiva.dia,
+          });
+        }
 
-          document.title = `${configuracoesLoja?.loja?.nome || "Mesa Fácil"} - Pedido`;
+        aplicarPagamentos();
+        aplicarConfiguracoesLoja();
 
-          // Recuperar tipo escolhido no index
-          const tipoSalvo = localStorage.getItem("tipoPedido");
+        console.log("Configurações da loja:", configuracoesLoja);
 
-          if (tipoSalvo === "Delivery" || tipoSalvo === "Retirada") {
-            tipoPedidoEl.value = tipoSalvo;
-          }
+        document.title = `${configuracoesLoja?.loja?.nome || "Mesa Fácil"} - Pedido`;
 
-          atualizarCamposTipoPedido();
-          atualizarCampoTroco();
-          atualizarEstimativaPedido();
+        // Recuperar tipo escolhido no index
+        const tipoSalvo = localStorage.getItem("tipoPedido");
 
-          // 2) carregar cliente sem quebrar se não existir
-          const cliente = await buscarCliente();
+        if (tipoSalvo === "Delivery" || tipoSalvo === "Retirada") {
+          tipoPedidoEl.value = tipoSalvo;
+        }
 
-          if (cliente) {
-            clienteEl.value = cliente.nome || "";
+        atualizarCamposTipoPedido();
+        atualizarCampoTroco();
+        atualizarEstimativaPedido();
 
-            telefoneEl.value = cliente.telefone || "";
+        // 2) carregar cliente sem quebrar se não existir
+        const cliente = await buscarCliente();
 
-            ruaEl.value = cliente.endereco?.rua || "";
+        if (cliente) {
+          clienteEl.value = cliente.nome || "";
 
-            cepEl.value = cliente.endereco?.cep || "";
+          telefoneEl.value = cliente.telefone || "";
 
-            if (cepEl.value) {
-              try {
-                const cepLimpo = cepEl.value.replace(/\D/g, "");
+          ruaEl.value = cliente.endereco?.rua || "";
 
-                if (cepLimpo.length === 8) {
-                  const resposta = await fetch(
-                    `https://viacep.com.br/ws/${cepLimpo}/json/`,
-                  );
+          cepEl.value = cliente.endereco?.cep || "";
 
-                  const dadosCEP = await resposta.json();
+          if (cepEl.value) {
+            try {
+              const cepLimpo = cepEl.value.replace(/\D/g, "");
 
-                  if (!dadosCEP.erro) {
-                    cidadeCliente = dadosCEP.localidade || "";
-                    estadoCliente = dadosCEP.uf || "";
-
-                    if (!bairroEl.value) {
-                      bairroEl.value = dadosCEP.bairro || "";
-                    }
-
-                    console.log("DADOS DO CEP DO CLIENTE:", {
-                      bairro: bairroEl.value,
-                      cidade: cidadeCliente,
-                      estado: estadoCliente,
-                    });
-                  }
-                }
-              } catch (erro) {
-                console.error("Erro ao recuperar dados do CEP:", erro);
-              }
-            }
-
-            numeroEl.value = cliente.endereco?.numero || "";
-
-            // Recupera bairro salvo
-            bairroEl.value = cliente.endereco?.bairro || "";
-
-            // Caso não tenha bairro salvo, busca pelo CEP
-            if (!bairroEl.value && cepEl.value) {
-              try {
-                const cepLimpo = cepEl.value.replace(/\D/g, "");
-
+              if (cepLimpo.length === 8) {
                 const resposta = await fetch(
                   `https://viacep.com.br/ws/${cepLimpo}/json/`,
                 );
@@ -1742,81 +1678,64 @@
                 const dadosCEP = await resposta.json();
 
                 if (!dadosCEP.erro) {
-                  bairroEl.value = dadosCEP.bairro || "";
-
                   cidadeCliente = dadosCEP.localidade || "";
                   estadoCliente = dadosCEP.uf || "";
 
-                  console.log("DADOS RECUPERADOS PELO CEP:", {
+                  if (!bairroEl.value) {
+                    bairroEl.value = dadosCEP.bairro || "";
+                  }
+
+                  console.log("DADOS DO CEP DO CLIENTE:", {
                     bairro: bairroEl.value,
                     cidade: cidadeCliente,
                     estado: estadoCliente,
                   });
                 }
-              } catch (erro) {
-                console.error("Erro ao buscar bairro pelo CEP:", erro);
               }
+            } catch (erro) {
+              console.error("Erro ao recuperar dados do CEP:", erro);
             }
-
-            if (
-              ruaEl.value &&
-              cepEl.value &&
-              tipoPedidoEl.value === "Delivery"
-            ) {
-              console.log("Buscando coordenadas do cliente salvo...");
-
-              const coordenadas = await buscarCoordenadasEndereco(
-                ruaEl.value,
-                bairroEl.value,
-                cidadeCliente,
-                estadoCliente,
-                cepEl.value.replace(/\D/g, ""),
-                numeroEl.value,
-              );
-
-              if (coordenadas) {
-                latitudeCliente = coordenadas.latitude;
-                longitudeCliente = coordenadas.longitude;
-
-                console.log("COORDENADAS CLIENTE CARREGADO:", {
-                  latitudeCliente,
-                  longitudeCliente,
-                });
-
-                await calcularTaxaEntregaAutomatica();
-              } else {
-                console.warn(
-                  "Cliente possui endereço, mas não foi possível encontrar coordenadas.",
-                );
-              }
-            }
-
-            referenciaEl.value = cliente.endereco?.complemento || "";
           }
 
-          // 3) renderizar carrinho
-          renderCarrinho();
+          numeroEl.value = cliente.endereco?.numero || "";
 
-          // 4) carregar bairros antes de recalcular total
+          // Recupera bairro salvo
+          bairroEl.value = cliente.endereco?.bairro || "";
 
-          ruaEl.addEventListener("input", () => {
-            clearTimeout(timeoutRua);
+          // Caso não tenha bairro salvo, busca pelo CEP
+          if (!bairroEl.value && cepEl.value) {
+            try {
+              const cepLimpo = cepEl.value.replace(/\D/g, "");
 
-            timeoutRua = setTimeout(pesquisarRuaCheckout, 800);
-          });
+              const resposta = await fetch(
+                `https://viacep.com.br/ws/${cepLimpo}/json/`,
+              );
 
-          numeroEl.addEventListener("input", async () => {
-            await calcularTaxaEntregaAutomatica();
-          });
+              const dadosCEP = await resposta.json();
 
-          ruaEl.addEventListener("input", async () => {
-            await calcularTaxaEntregaAutomatica();
-          });
+              if (!dadosCEP.erro) {
+                bairroEl.value = dadosCEP.bairro || "";
 
-          numeroEl.addEventListener("change", async () => {
-            if (!ruaEl.value || !cepEl.value) {
-              return;
+                cidadeCliente = dadosCEP.localidade || "";
+                estadoCliente = dadosCEP.uf || "";
+
+                console.log("DADOS RECUPERADOS PELO CEP:", {
+                  bairro: bairroEl.value,
+                  cidade: cidadeCliente,
+                  estado: estadoCliente,
+                });
+              }
+            } catch (erro) {
+              console.error("Erro ao buscar bairro pelo CEP:", erro);
             }
+          }
+
+          if (
+            ruaEl.value &&
+            cepEl.value &&
+            tipoPedidoEl.value === "Delivery"
+          ) {
+            console.log("Buscando coordenadas do cliente salvo...");
 
             const coordenadas = await buscarCoordenadasEndereco(
               ruaEl.value,
@@ -1831,80 +1750,134 @@
               latitudeCliente = coordenadas.latitude;
               longitudeCliente = coordenadas.longitude;
 
-              console.log("COORDENADAS APÓS NÚMERO:", {
+              console.log("COORDENADAS CLIENTE CARREGADO:", {
                 latitudeCliente,
                 longitudeCliente,
               });
 
               await calcularTaxaEntregaAutomatica();
+            } else {
+              console.warn(
+                "Cliente possui endereço, mas não foi possível encontrar coordenadas.",
+              );
             }
-          });
+          }
 
-          // 5) agora sim ajustar interface do tipo de pedido
+          referenciaEl.value = cliente.endereco?.complemento || "";
+        }
+
+        // 3) renderizar carrinho
+        renderCarrinho();
+
+        // 4) carregar bairros antes de recalcular total
+
+        ruaEl.addEventListener("input", () => {
+          clearTimeout(timeoutRua);
+
+          timeoutRua = setTimeout(pesquisarRuaCheckout, 800);
+        });
+
+        numeroEl.addEventListener("input", async () => {
+          await calcularTaxaEntregaAutomatica();
+        });
+
+        ruaEl.addEventListener("input", async () => {
+          await calcularTaxaEntregaAutomatica();
+        });
+
+        numeroEl.addEventListener("change", async () => {
+          if (!ruaEl.value || !cepEl.value) {
+            return;
+          }
+
+          const coordenadas = await buscarCoordenadasEndereco(
+            ruaEl.value,
+            bairroEl.value,
+            cidadeCliente,
+            estadoCliente,
+            cepEl.value.replace(/\D/g, ""),
+            numeroEl.value,
+          );
+
+          if (coordenadas) {
+            latitudeCliente = coordenadas.latitude;
+            longitudeCliente = coordenadas.longitude;
+
+            console.log("COORDENADAS APÓS NÚMERO:", {
+              latitudeCliente,
+              longitudeCliente,
+            });
+
+            await calcularTaxaEntregaAutomatica();
+          }
+        });
+
+        // 5) agora sim ajustar interface do tipo de pedido
+        atualizarCamposTipoPedido();
+        atualizarCampoTroco();
+
+        // eventos
+        tipoPedidoEl.addEventListener("change", () => {
+          localStorage.setItem("tipoPedido", tipoPedidoEl.value);
+
           atualizarCamposTipoPedido();
+        });
+
+        ruaSemNumeroEl.addEventListener("change", () => {
+          if (ruaSemNumeroEl.checked) {
+            numeroEl.value = "S/N";
+            numeroEl.disabled = true;
+            referenciaEl.required = true;
+          } else {
+            numeroEl.value = "";
+            numeroEl.disabled = false;
+            referenciaEl.required = false;
+          }
+        });
+
+        pagamentoMetodoEl.addEventListener("change", () => {
           atualizarCampoTroco();
 
-          // eventos
-          tipoPedidoEl.addEventListener("change", () => {
-            localStorage.setItem("tipoPedido", tipoPedidoEl.value);
+          renderCarrinho();
+        });
 
-            atualizarCamposTipoPedido();
-          });
+        btnLocalizacaoEl.addEventListener("click", () => {
+          console.log("Botão localização clicado");
 
-          ruaSemNumeroEl.addEventListener("change", () => {
-            if (ruaSemNumeroEl.checked) {
-              numeroEl.value = "S/N";
-              numeroEl.disabled = true;
-              referenciaEl.required = true;
-            } else {
-              numeroEl.value = "";
-              numeroEl.disabled = false;
-              referenciaEl.required = false;
-            }
-          });
+          usarLocalizacaoAtual();
+        });
 
-          pagamentoMetodoEl.addEventListener("change", () => {
-            atualizarCampoTroco();
+        // FECHAR AUTOCOMPLETE AO CLICAR FORA
+        document.addEventListener("pointerdown", (event) => {
+          if (
+            !event.target.closest("#rua") &&
+            !event.target.closest("#ruaSugestoes")
+          ) {
+            fecharSugestoesRua();
+          }
+        });
 
-            renderCarrinho();
-          });
-
-          btnLocalizacaoEl.addEventListener("click", () => {
-            console.log("Botão localização clicado");
-
-            usarLocalizacaoAtual();
-          });
-
-          // FECHAR AUTOCOMPLETE AO CLICAR FORA
-          document.addEventListener("pointerdown", (event) => {
-            if (
-              !event.target.closest("#rua") &&
-              !event.target.closest("#ruaSugestoes")
-            ) {
-              fecharSugestoesRua();
-            }
-          });
-
-          form.addEventListener("submit", finalizarPedido);
-        } catch (erro) {
-          console.error("Erro ao iniciar checkout:", erro);
-        }
+        form.addEventListener("submit", finalizarPedido);
+      } catch (erro) {
+        console.error("Erro ao iniciar checkout:", erro);
       }
+    }
 
-      init();
-    </script>
+    init();
+  </script>
 
-    <!-- RODAPÉ -->
-    <footer class="footer">
-      <div class="container text-center py-4">
-        <p class="mb-2">
-          <a href="/privacidade.html">Privacidade</a>
-        </p>
+  <!-- RODAPÉ -->
+  <footer class="footer">
+    <div class="container text-center py-4">
+      <p class="mb-2">
+        <a href="/privacidade.html">Privacidade</a>
+      </p>
 
-        <p class="mb-0 text-secondary">
-          &copy; 2026 Lanches Marini. Todos os direitos reservados.
-        </p>
-      </div>
-    </footer>
-  </body>
+      <p class="mb-0 text-secondary">
+        &copy; 2026 Lanches Marini. Todos os direitos reservados.
+      </p>
+    </div>
+  </footer>
+</body>
+
 </html>

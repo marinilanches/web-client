@@ -24,6 +24,12 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
+import {
+  buscarConfiguracoes,
+  ouvirConfiguracoes,
+  obterConfiguracaoEntregaEfetiva,
+} from "../../../js/services/config.js";
+
 /* ==========================================================
    ELEMENTOS
 ========================================================== */
@@ -56,6 +62,9 @@ const sugestoesRua = document.getElementById("ruaSugestoesPDV");
 
 let taxaEntregaAtual = 0;
 
+let configuracoesLoja = null;
+let pararOuvirConfiguracoes = null;
+
 let timeoutRua = null;
 
 let enderecoEntrega = {
@@ -83,24 +92,35 @@ let enderecoEntrega = {
 ========================================================== */
 
 function calcularTaxaPorDistancia(distanciaKm) {
+  const configuracao = obterConfiguracaoEntregaEfetiva(
+    configuracoesLoja?.delivery || {}
+  );
 
-  const faixas =
-    configuracoesLoja?.delivery?.configuracaoEntrega?.faixas || [];
+  const raioMaximo = Number(configuracao.raio ?? 7);
 
-
-  for (const faixa of faixas) {
-
-    if (distanciaKm <= faixa.limiteKm) {
-
-      return faixa.taxa;
-
-    }
-
+  if (distanciaKm > raioMaximo) {
+    return null;
   }
 
+  const faixas = [...(configuracao.faixas || [])]
+    .map((faixa) => ({
+      limiteKm: Number(faixa.limiteKm),
+      taxa: Number(faixa.taxa),
+    }))
+    .filter(
+      (faixa) =>
+        Number.isFinite(faixa.limiteKm) &&
+        Number.isFinite(faixa.taxa) &&
+        faixa.limiteKm >= 0 &&
+        faixa.taxa >= 0
+    )
+    .sort((a, b) => a.limiteKm - b.limiteKm);
 
-  return null;
+  const faixa = faixas.find(
+    (item) => distanciaKm <= item.limiteKm
+  );
 
+  return faixa ? faixa.taxa : null;
 }
 
 /* ==========================================================
@@ -186,6 +206,27 @@ async function cadastrarBairroAutomaticamente(nome, taxa, distanciaKm) {
 
 export async function initDelivery() {
   bindEventos();
+
+  configuracoesLoja = await buscarConfiguracoes();
+
+  if (!configuracoesLoja?.delivery) {
+    throw new Error(
+      "Configurações de entrega não encontradas."
+    );
+  }
+
+  pararOuvirConfiguracoes?.();
+
+  pararOuvirConfiguracoes = ouvirConfiguracoes((configuracoes) => {
+    if (!configuracoes?.delivery) return;
+
+    configuracoesLoja = configuracoes;
+
+    console.log(
+      "Configuração de entrega atualizada no PDV:",
+      obterConfiguracaoEntregaEfetiva(configuracoes.delivery)
+    );
+  });
 
   atualizarInterface();
 }
@@ -372,6 +413,23 @@ async function calcularTaxaEntrega() {
 
   const taxa = calcularTaxaPorDistancia(distancia);
 
+  if (
+    !Number.isFinite(Number(distancia)) ||
+    taxa == null
+  ) {
+    taxaEntregaAtual = 0;
+
+    enderecoEntrega.distanciaKm = distancia;
+
+    if (campoDistancia) {
+      campoDistancia.textContent =
+        "Entrega indisponível para esta distância.";
+    }
+
+    definirTaxaEntrega(0);
+
+    return;
+  }
 
   taxaEntregaAtual = taxa;
 

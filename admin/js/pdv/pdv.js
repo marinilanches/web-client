@@ -67,7 +67,7 @@ export async function initPDV() {
 
 
 
-        initDelivery();
+        await initDelivery();
 
 
 

@@ -81,9 +81,10 @@ export function obterDiaSemanaSaoPaulo() {
     .format(new Date())
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/-feira$/, "");
 
-  return DIAS_SEMANA.includes(dia) ? dia : "domingo";
+  return DIAS_SEMANA.includes(dia) ? dia : null;
 }
 
 /**
