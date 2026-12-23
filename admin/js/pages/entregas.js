@@ -19,7 +19,7 @@ const ENDERECO_ORIGEM = "LANCHES MARINI — Av. Pio XII, 1090, Capivari - SP";
 
 const REF_CONFIGURACOES = doc(db, "configuracoes", "geral");
 
-const PHOTON_URL = "https://photon.komoot.io/api";
+const GEOCODING_URL = "/api/geocode";
 const OSRM_URL = "https://router.project-osrm.org/route/v1/driving";
 
 const enderecoInput = document.getElementById("enderecoDestino");
@@ -37,6 +37,8 @@ const statusCalculo = document.getElementById("statusCalculo");
 let configuracaoDelivery = {};
 let destinoSelecionado = null;
 let temporizadorBusca = null;
+let controladorBusca = null;
+
 let numeroBusca = 0;
 let numeroCalculo = 0;
 
@@ -161,8 +163,7 @@ async function carregarConfiguracoes() {
     );
   } else {
     definirStatus(
-      `Calculadora iniciada com a modalidade ${
-        modoInicial === "PROPRIA" ? "Entrega própria" : "Sob demanda"
+      `Calculadora iniciada com a modalidade ${modoInicial === "PROPRIA" ? "Entrega própria" : "Sob demanda"
       }.`,
     );
   }
@@ -225,23 +226,38 @@ function ocultarSugestoes() {
   sugestoesEl.style.display = "none";
 }
 
-async function buscarSugestoes(texto, idBusca) {
-  const url =
-    `${PHOTON_URL}?q=${encodeURIComponent(
-      `${texto}, Capivari ou Rafard, São Paulo, Brasil`
-    )}&limit=6&lat=${ORIGEM.latitude}&lon=${ORIGEM.longitude}`;
 
-  const resposta = await fetch(url);
+async function buscarSugestoes(texto, idBusca, signal) {
+  const params = new URLSearchParams({
+    q: texto,
+  });
+
+  const resposta = await fetch(
+    `${GEOCODING_URL}?${params}`,
+    {
+      headers: {
+        Accept: "application/json",
+      },
+      signal,
+    }
+  );
+
+  if (idBusca !== numeroBusca) return;
 
   if (!resposta.ok) {
-    throw new Error("Não foi possível pesquisar os endereços.");
+    let mensagem = "Não foi possível pesquisar os endereços.";
+
+    try {
+      const erro = await resposta.json();
+      mensagem = erro.error || mensagem;
+    } catch { }
+
+    throw new Error(mensagem);
   }
 
   const dados = await resposta.json();
 
-  if (idBusca !== numeroBusca) {
-    return;
-  }
+  if (idBusca !== numeroBusca) return;
 
   const resultados = (dados.features || [])
     .map((feature) => {
@@ -249,30 +265,48 @@ async function buscarSugestoes(texto, idBusca) {
       const props = feature.properties || {};
 
       if (
-        !coordenadas ||
-        !Number.isFinite(Number(coordenadas[0])) ||
-        !Number.isFinite(Number(coordenadas[1]))
+        !Array.isArray(coordenadas) ||
+        coordenadas.length < 2
+      ) {
+        return null;
+      }
+
+      const longitude = Number(coordenadas[0]);
+      const latitude = Number(coordenadas[1]);
+
+      if (
+        !Number.isFinite(longitude) ||
+        !Number.isFinite(latitude) ||
+        longitude < -180 ||
+        longitude > 180 ||
+        latitude < -90 ||
+        latitude > 90
       ) {
         return null;
       }
 
       return {
-        longitude: Number(coordenadas[0]),
-        latitude: Number(coordenadas[1]),
+        longitude,
+        latitude,
         texto: obterTextoEndereco(props),
         detalhe: props.postcode || "",
       };
     })
-    .filter(Boolean);
+    .filter((resultado) => resultado && resultado.texto);
+
+  if (idBusca !== numeroBusca) return;
 
   sugestoesEl.replaceChildren();
 
   if (!resultados.length) {
     const vazio = document.createElement("div");
+
     vazio.className = "sugestao-endereco";
     vazio.textContent = "Nenhum endereço encontrado.";
+
     sugestoesEl.appendChild(vazio);
     sugestoesEl.style.display = "block";
+
     return;
   }
 
@@ -289,19 +323,35 @@ async function buscarSugestoes(texto, idBusca) {
 
     if (resultado.detalhe) {
       const detalhe = document.createElement("small");
+
       detalhe.textContent = `CEP: ${resultado.detalhe}`;
+
       botao.appendChild(detalhe);
     }
 
     botao.addEventListener("click", () => {
+      if (idBusca !== numeroBusca) return;
+
+      // Invalida qualquer cálculo anterior.
+      numeroCalculo++;
+
       destinoSelecionado = resultado;
       enderecoInput.value = resultado.texto;
-      ocultarSugestoes();
+
+      btnCalcular.disabled = false;
+      btnCalcular.textContent = "🔎 Calcular entrega";
 
       resultadoDistancia.textContent = "—";
       resultadoPreco.textContent = "—";
 
-      definirStatus("Endereço selecionado. Clique em Calcular entrega.");
+      detalhesTarifa.textContent =
+        "O preço será calculado usando a tabela de tarifas cadastrada pelo administrador.";
+
+      ocultarSugestoes();
+
+      definirStatus(
+        "Endereço selecionado. Clique em Calcular entrega."
+      );
     });
 
     sugestoesEl.appendChild(botao);
@@ -312,24 +362,61 @@ async function buscarSugestoes(texto, idBusca) {
 
 enderecoInput.addEventListener("input", () => {
   destinoSelecionado = null;
+
+  // Invalida cálculos anteriores.
+  numeroCalculo++;
+
+  btnCalcular.disabled = false;
+  btnCalcular.textContent = "🔎 Calcular entrega";
+
   clearTimeout(temporizadorBusca);
+
+  // Cancela a requisição anterior.
+  if (controladorBusca) {
+    controladorBusca.abort();
+    controladorBusca = null;
+  }
 
   const texto = enderecoInput.value.trim();
   const idBusca = ++numeroBusca;
 
   if (texto.length < 3) {
     ocultarSugestoes();
+    definirStatus("");
     return;
   }
 
+  ocultarSugestoes();
+
+  controladorBusca = new AbortController();
+
+  const signal = controladorBusca.signal;
+
   temporizadorBusca = setTimeout(async () => {
     try {
-      await buscarSugestoes(texto, idBusca);
-    } catch (erro) {
+      definirStatus("Pesquisando endereços...");
+
+      await buscarSugestoes(texto, idBusca, signal);
+
       if (idBusca === numeroBusca) {
-        ocultarSugestoes();
-        definirStatus(erro.message, true);
+        definirStatus("");
       }
+
+    } catch (erro) {
+      if (
+        erro.name === "AbortError" ||
+        idBusca !== numeroBusca
+      ) {
+        return;
+      }
+
+      ocultarSugestoes();
+
+      definirStatus(
+        erro.message ||
+        "Não foi possível pesquisar os endereços. Tente novamente.",
+        true
+      );
     }
   }, 450);
 });
@@ -370,7 +457,31 @@ async function calcularRota(destino) {
     );
   }
 
-  return dados.routes[0];
+  const rota = dados.routes[0];
+
+  if (
+    !Number.isFinite(rota.distance) ||
+    rota.distance <= 0 ||
+    !rota.geometry ||
+    rota.geometry.type !== "LineString" ||
+    !Array.isArray(rota.geometry.coordinates) ||
+    rota.geometry.coordinates.length < 2 ||
+    !rota.geometry.coordinates.every(
+      (coordenada) =>
+        Array.isArray(coordenada) &&
+        coordenada.length >= 2 &&
+        Number.isFinite(coordenada[0]) &&
+        Number.isFinite(coordenada[1]) &&
+        Math.abs(coordenada[0]) <= 180 &&
+        Math.abs(coordenada[1]) <= 90
+    )
+  ) {
+    throw new Error(
+      "O serviço de rotas retornou coordenadas ou distância inválidas."
+    );
+  }
+
+  return rota;
 }
 
 function desenharRota(destino, geometria) {
@@ -481,6 +592,16 @@ function limparConsulta() {
   numeroCalculo++;
   numeroBusca++;
 
+  clearTimeout(temporizadorBusca);
+
+  if (controladorBusca) {
+    controladorBusca.abort();
+    controladorBusca = null;
+  }
+
+  btnCalcular.disabled = false;
+  btnCalcular.textContent = "🔎 Calcular entrega";
+
   enderecoInput.value = "";
   destinoSelecionado = null;
 
@@ -512,6 +633,10 @@ btnCalcular.addEventListener("click", calcularEntrega);
 btnLimpar.addEventListener("click", limparConsulta);
 
 modoTarifaEl.addEventListener("change", () => {
+  numeroCalculo++;
+
+  btnCalcular.disabled = false;
+  btnCalcular.textContent = "🔎 Calcular entrega";
   resultadoPreco.textContent = "—";
 
   detalhesTarifa.textContent =
