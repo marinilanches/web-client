@@ -104,6 +104,11 @@ async function iniciarAdmin() {
       await import("./pages/taxas.js");
       break;
 
+    case "entregas.html":
+      console.log("Carregando entregas.js");
+      await import("./pages/entregas.js");
+      break;
+
     case "adicionais.html":
       await import("./adicionais.js");
       break;
