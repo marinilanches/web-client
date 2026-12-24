@@ -28,17 +28,13 @@ initializeApp({
 
 const db = getFirestore();
 
-iniciarNotificacoesPedidos(db);
-
-console.log(
-  "[Firebase Admin] Listener de pedidos, vendas e solicitações iniciado.",
-);
-
 /* ==========================================================
    EXPRESS
 ========================================================== */
 
 const app = express();
+
+let servidorHttp = null;
 
 app.use(cors());
 app.use(express.json());
@@ -146,15 +142,28 @@ function obterPidDoLock() {
 }
 
 function processoExiste(pid) {
-  if (!pid || pid <= 0) {
+  if (!Number.isInteger(pid) || pid <= 0) {
     return false;
   }
 
   try {
     process.kill(pid, 0);
     return true;
-  } catch {
-    return false;
+  } catch (erro) {
+    if (erro.code === "EPERM") {
+      return true;
+    }
+
+    if (erro.code === "ESRCH") {
+      return false;
+    }
+
+    console.error(
+      `[BOT] Não foi possível verificar o processo ${pid}:`,
+      erro.message,
+    );
+
+    return true;
   }
 }
 
@@ -215,7 +224,7 @@ function liberarLockBot() {
   if (lockFd !== null) {
     try {
       fs.closeSync(lockFd);
-    } catch {}
+    } catch { }
     lockFd = null;
   }
 
@@ -472,7 +481,7 @@ function processarFilaPedidos() {
   }
 
   filaMensagens = filaMensagens
-    .catch(() => {})
+    .catch(() => { })
     .then(async () => {
       /*
        * Processa a fila em sequência.
@@ -1380,7 +1389,7 @@ function pararListenerPedidos() {
   if (unsubscribePedidos) {
     try {
       unsubscribePedidos();
-    } catch {}
+    } catch { }
   }
 
   unsubscribePedidos = null;
@@ -1849,21 +1858,39 @@ async function criarClienteWhatsapp() {
   const sessaoAtual = ++idSessaoWhatsapp;
 
   const executarInicializacao = async () => {
-    const caminhoChrome = path.resolve(
+    const caminhoChromePadrao = path.resolve(
       __dirname,
       ".puppeteer",
       "chrome-win64",
       "chrome.exe",
     );
 
-    if (!fs.existsSync(caminhoChrome)) {
+    const caminhoChromeConfigurado =
+      process.env.WHATSAPP_CHROME_PATH?.trim();
+
+    const caminhoChrome = caminhoChromeConfigurado
+      ? path.resolve(caminhoChromeConfigurado)
+      : caminhoChromePadrao;
+
+    if (
+      !fs.existsSync(caminhoChrome) ||
+      !fs.statSync(caminhoChrome).isFile()
+    ) {
       throw new Error(
-        `[BOT] Chrome for Testing não encontrado em: ${caminhoChrome}\n` +
-          `[BOT] Execute: npm.cmd run install-chrome`,
+        `[BOT] Executável do Chrome não encontrado ou inválido: ${caminhoChrome}\n` +
+        `[BOT] Verifique WHATSAPP_CHROME_PATH ou execute: npm.cmd run install-chrome`,
       );
     }
 
     console.log("[BOT] Chrome for Testing:", caminhoChrome);
+
+    const estatisticasChrome = fs.statSync(caminhoChrome);
+
+    if (!estatisticasChrome.isFile()) {
+      throw new Error(
+        `[BOT] O caminho configurado não aponta para um arquivo executável: ${caminhoChrome}`,
+      );
+    }
 
     const novoCliente = new Client({
       authStrategy: new LocalAuth({
@@ -2015,7 +2042,7 @@ async function criarClienteWhatsapp() {
 
         try {
           numero = novoCliente.info?.wid?.user || null;
-        } catch {}
+        } catch { }
 
         whatsappPronto = true;
 
@@ -2321,6 +2348,12 @@ async function iniciarBot() {
 
   botEncerrando = false;
 
+  iniciarNotificacoesPedidos(db);
+
+  console.log(
+    "[Firebase Admin] Listener de pedidos, vendas e solicitações iniciado.",
+  );
+
   // restante da função permanece exatamente igual
 
   /*
@@ -2355,7 +2388,7 @@ async function iniciarBot() {
     console.error("[BOT] unhandledRejection:", erro);
   });
 
-  app.listen(PORT, () => {
+  servidorHttp = app.listen(PORT, () => {
     console.log(`🚀 API do WhatsApp rodando em http://localhost:${PORT}`);
 
     console.log(`[BOT] PID: ${process.pid}`);
@@ -2379,6 +2412,14 @@ async function iniciarBot() {
 ========================================================== */
 
 async function encerrarChromiumSessao() {
+  if (process.platform !== "win32") {
+    console.warn(
+      "[BOT] A limpeza específica de Chromium via PowerShell está disponível somente no Windows.",
+    );
+
+    return false;
+  }
+
   const diretorioSessao = path.resolve(
     __dirname,
     ".wwebjs_auth",
@@ -2554,10 +2595,40 @@ async function encerrarBot() {
    INICIALIZAÇÃO
 ========================================================== */
 
-iniciarBot().catch((erro) => {
+iniciarBot().catch(async (erro) => {
   console.error("[BOT] Erro fatal ao iniciar:", erro);
+
+  try {
+    await encerrarBot();
+  } catch (erroEncerramento) {
+    console.error(
+      "[BOT] Erro durante o encerramento após falha:",
+      erroEncerramento,
+    );
+  }
+
+  if (servidorHttp) {
+    await new Promise((resolve) => {
+      servidorHttp.close((erroFechamento) => {
+        if (erroFechamento) {
+          console.error(
+            "[BOT] Erro ao fechar servidor HTTP:",
+            erroFechamento,
+          );
+        }
+
+        resolve();
+      });
+    });
+
+    servidorHttp = null;
+  }
 
   liberarLockBot();
 
-  process.exitCode = 1;
+  console.error(
+    "[BOT] Inicialização abortada. Encerrando processo para permitir reinicialização pelo gerenciador.",
+  );
+
+  process.exit(1);
 });
