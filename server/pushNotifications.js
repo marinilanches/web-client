@@ -25,6 +25,27 @@ const STATUS_ACEITA_TIMEOUT = "ACEITA_TIMEOUT";
 let listenerIniciado = false;
 let solicitacoesListenerIniciado = false;
 let timerSolicitacoes = null;
+
+// Estado das solicitações mantido em memória.
+const estadoSolicitacoes = new Map();
+const contadoresSolicitacoes = new Map();
+
+// Fila serial para processar snapshots sem concorrência.
+let filaSnapshotsSolicitacoes = Promise.resolve();
+
+// Indica se o primeiro snapshot já foi inicializado.
+let solicitacoesInicializadas = false;
+
+// Controle exclusivo do processamento de expirações.
+let processamentoPropostasExpiradas = false;
+let falhasPropostasExpiradas = 0;
+let proximaTentativaPropostasExpiradas = 0;
+let ultimoLogQuotaPropostasExpiradas = 0;
+
+const LIMITE_PROPOSTAS_EXPIRACAO = 50;
+const INTERVALO_PROPOSTAS_EXPIRACAO_MS = 15000;
+const BACKOFF_MAXIMO_PROPOSTAS_EXPIRACAO_MS = 5 * 60 * 1000;
+const INTERVALO_LOG_QUOTA_MS = 60 * 1000;
 let timerVendas = null;
 let timerPushPendentes = null;
 let timerConfirmacoesRecebimento = null;
@@ -425,31 +446,38 @@ function obterPedidoDaSolicitacao(solicitacaoRef) {
   return solicitacaoRef?.parent?.parent || null;
 }
 
-async function atualizarContadorSolicitacoes(db, pedidoRef) {
+async function salvarContadorSolicitacoes(
+  pedidoRef,
+  pendentes,
+  verificarAtual = false,
+) {
   if (!pedidoRef) return;
 
   try {
-    const snapshot = await pedidoRef.collection(SOLICITACOES_COLLECTION).get();
-    const pendentes = snapshot.docs.filter((doc) => {
-      const status = doc.data()?.status;
-      return status === "PENDENTE" || status === STATUS_PROPOSTA;
-    }).length;
+    // A leitura é necessária somente na reconciliação inicial.
+    if (verificarAtual) {
+      const pedidoSnap = await pedidoRef.get();
 
-    const pedidoSnap = await pedidoRef.get();
+      if (!pedidoSnap.exists) {
+        console.warn(
+          `[SOLICITAÇÕES] Pedido ${pedidoRef.id} não existe mais. Contador ignorado.`,
+        );
+        return;
+      }
 
-    if (!pedidoSnap.exists) {
-      console.warn(
-        `[SOLICITAÇÕES] Pedido ${pedidoRef.id} não existe mais. Solicitação órfã ignorada.`,
-      );
-      return;
+      const contadorAtual = pedidoSnap.get("solicitacoesPendentesCount");
+
+      if (contadorAtual === pendentes) {
+        return;
+      }
     }
 
+    // Durante a execução normal, grava diretamente.
     await pedidoRef.update({
       solicitacoesPendentesCount: pendentes,
-      atualizadoEm: FieldValue.serverTimestamp(),
     });
   } catch (erro) {
-    console.error("[SOLICITAÇÕES] Erro ao atualizar contador:", erro);
+    console.error("[SOLICITAÇÕES] Erro ao salvar contador:", erro);
   }
 }
 
@@ -534,8 +562,6 @@ async function processarNovaProposta(db, solicitacaoRef) {
         `Sua nova previsão é ${horario}. Responda até ${limite}.`,
       );
     });
-
-  await atualizarContadorSolicitacoes(db, pedidoRef);
 }
 
 async function processarRespostaCliente(db, solicitacaoRef) {
@@ -565,17 +591,10 @@ async function processarRespostaCliente(db, solicitacaoRef) {
     const resposta = solicitacao.respostaCliente;
     const agora = agoraTimestamp();
 
-    if (resposta === "ACEITA") {
-      transaction.update(solicitacaoRef, {
-        status: STATUS_ACEITA,
-        respondidaEm: solicitacao.respondidaEm || agora,
-      });
-    } else {
-      transaction.update(solicitacaoRef, {
-        status: STATUS_RECUSADA,
-        respondidaEm: solicitacao.respondidaEm || agora,
-      });
-    }
+    transaction.update(solicitacaoRef, {
+      status: resposta === "ACEITA" ? STATUS_ACEITA : STATUS_RECUSADA,
+      respondidaEm: solicitacao.respondidaEm || agora,
+    });
 
     if (pedido.previsaoEntrega) {
       transaction.update(pedidoRef, {
@@ -609,8 +628,6 @@ async function processarRespostaCliente(db, solicitacaoRef) {
       corpo,
     );
   }
-
-  await atualizarContadorSolicitacoes(db, pedidoRef);
 }
 
 async function processarRespostaCancelamento(db, solicitacaoRef) {
@@ -620,6 +637,9 @@ async function processarRespostaCancelamento(db, solicitacaoRef) {
   let resultado = null;
 
   await db.runTransaction(async (transaction) => {
+    // Cada tentativa transacional deve começar sem resultado anterior.
+    resultado = null;
+
     const [solicitacaoSnap, pedidoSnap] = await Promise.all([
       transaction.get(solicitacaoRef),
       transaction.get(pedidoRef),
@@ -683,35 +703,36 @@ async function processarRespostaCancelamento(db, solicitacaoRef) {
         : "O estabelecimento recusou o cancelamento do seu pedido.",
     );
   }
-
-  await atualizarContadorSolicitacoes(db, pedidoRef);
 }
 
-async function processarSolicitacaoAdicionada(db, solicitacaoRef) {
+async function processarSolicitacaoAdicionada(
+  db,
+  solicitacaoRef,
+  dadosSolicitacao,
+) {
   const pedidoRef = obterPedidoDaSolicitacao(solicitacaoRef);
   if (!pedidoRef) return;
 
-  const [solicitacaoSnap, pedidoSnap] = await Promise.all([
-    solicitacaoRef.get(),
-    pedidoRef.get(),
-  ]);
+  // Somente solicitações pendentes geram notificação administrativa.
+  if (dadosSolicitacao?.status !== "PENDENTE") return;
 
-  if (!solicitacaoSnap.exists || !pedidoSnap.exists) return;
+  // A solicitação já foi recebida pelo snapshot.
+  // Somente o documento do pedido precisa ser consultado.
+  const pedidoSnap = await pedidoRef.get();
+
+  if (!pedidoSnap.exists) return;
 
   const solicitacao = {
     id: solicitacaoRef.id,
-    ...solicitacaoSnap.data(),
+    ...(dadosSolicitacao || {}),
   };
+
   const pedido = {
     id: pedidoRef.id,
     ...pedidoSnap.data(),
   };
 
-  await atualizarContadorSolicitacoes(db, pedidoRef);
-
-  if (solicitacao.status === "PENDENTE") {
-    await enviarNotificacaoSolicitacaoAdmin(db, pedido, solicitacao);
-  }
+  await enviarNotificacaoSolicitacaoAdmin(db, pedido, solicitacao);
 }
 
 /* ==========================================================
@@ -719,26 +740,48 @@ async function processarSolicitacaoAdicionada(db, solicitacaoRef) {
 ========================================================== */
 
 async function processarPropostasExpiradas(db) {
+  // Impede execuções simultâneas, inclusive com a recuperação inicial.
+  if (processamentoPropostasExpiradas) {
+    return;
+  }
+
+  // Respeita o backoff depois de erros de cota.
+  if (Date.now() < proximaTentativaPropostasExpiradas) {
+    return;
+  }
+
+  processamentoPropostasExpiradas = true;
+
   try {
     const snapshot = await db
       .collectionGroup(SOLICITACOES_COLLECTION)
       .where("status", "==", STATUS_PROPOSTA)
+      .where("aceitaAte", "<=", Timestamp.now())
+      .orderBy("aceitaAte", "asc")
+      .limit(LIMITE_PROPOSTAS_EXPIRACAO)
       .get();
 
-    const agora = Date.now();
+    // Uma consulta bem-sucedida recupera o processamento.
+    falhasPropostasExpiradas = 0;
+    proximaTentativaPropostasExpiradas = 0;
+
+    if (snapshot.empty) {
+      return;
+    }
+
+    let processadas = 0;
 
     for (const documento of snapshot.docs) {
-      const dados = documento.data() || {};
-      const aceitaAte = obterDataTimestamp(dados.aceitaAte);
-
-      if (!aceitaAte || aceitaAte.getTime() > agora) continue;
-
       const pedidoRef = obterPedidoDaSolicitacao(documento.ref);
+
       if (!pedidoRef) continue;
 
       let resultado = null;
 
       await db.runTransaction(async (transaction) => {
+        // Cada tentativa transacional deve começar sem resultado anterior.
+        resultado = null;
+
         const [solicitacaoSnap, pedidoSnap] = await Promise.all([
           transaction.get(documento.ref),
           transaction.get(pedidoRef),
@@ -750,6 +793,8 @@ async function processarPropostasExpiradas(db) {
         const pedido = pedidoSnap.data() || {};
 
         const limite = obterDataTimestamp(solicitacao.aceitaAte);
+
+        // Revalidação dentro da transação para evitar processamento duplicado.
         if (
           solicitacao.status !== STATUS_PROPOSTA ||
           !limite ||
@@ -763,7 +808,8 @@ async function processarPropostasExpiradas(db) {
         transaction.update(documento.ref, {
           origem: "SERVIDOR",
           status: STATUS_ACEITA_TIMEOUT,
-          respostaCliente: "ACEITA_TIMEOUT",
+          resposta: "ACEITA_TIMEOUT",
+          respostaCliente: "ACEITA",
           respondidaEm: agoraTimestampValue,
         });
 
@@ -782,7 +828,10 @@ async function processarPropostasExpiradas(db) {
         };
       });
 
-      if (resultado?.clienteId) {
+      // Outro processamento pode ter atualizado o documento.
+      if (!resultado) continue;
+
+      if (resultado.clienteId) {
         await enviarNotificacaoCliente(
           db,
           resultado.clienteId,
@@ -792,10 +841,50 @@ async function processarPropostasExpiradas(db) {
         );
       }
 
-      await atualizarContadorSolicitacoes(db, pedidoRef);
+      processadas++;
     }
+
+    console.log(
+      `[SOLICITAÇÕES] Expirações verificadas: ${snapshot.size}; ` +
+        `processadas: ${processadas}.`,
+    );
   } catch (erro) {
-    console.error("[SOLICITAÇÕES] Erro ao processar expirações:", erro);
+    const codigoErro = Number(erro?.code);
+
+    const erroDeCota =
+      codigoErro === 8 ||
+      erro?.code === "RESOURCE_EXHAUSTED" ||
+      String(erro?.message || "").includes("RESOURCE_EXHAUSTED");
+
+    if (erroDeCota) {
+      falhasPropostasExpiradas++;
+
+      const espera = Math.min(
+        INTERVALO_PROPOSTAS_EXPIRACAO_MS *
+          Math.pow(2, falhasPropostasExpiradas - 1),
+        BACKOFF_MAXIMO_PROPOSTAS_EXPIRACAO_MS,
+      );
+
+      proximaTentativaPropostasExpiradas = Date.now() + espera;
+
+      // Limita a frequência dos registros de erro.
+      if (
+        Date.now() - ultimoLogQuotaPropostasExpiradas >=
+        INTERVALO_LOG_QUOTA_MS
+      ) {
+        console.error(
+          "[SOLICITAÇÕES] Firestore RESOURCE_EXHAUSTED. " +
+            `Tentativa ${falhasPropostasExpiradas}; ` +
+            `nova tentativa em ${Math.round(espera / 1000)} segundos.`,
+        );
+
+        ultimoLogQuotaPropostasExpiradas = Date.now();
+      }
+    } else {
+      console.error("[SOLICITAÇÕES] Erro ao processar expirações:", erro);
+    }
+  } finally {
+    processamentoPropostasExpiradas = false;
   }
 }
 
@@ -812,82 +901,184 @@ function iniciarListenerSolicitacoes(db) {
     "[SOLICITAÇÕES] Iniciando listener de solicitações do cliente...",
   );
 
-  let primeiraLeitura = true;
+  function statusContaComoPendente(status) {
+    return status === "PENDENTE" || status === STATUS_PROPOSTA;
+  }
 
   db.collectionGroup(SOLICITACOES_COLLECTION).onSnapshot(
-    async (snapshot) => {
-      if (primeiraLeitura) {
-        primeiraLeitura = false;
-        console.log(
-          `[SOLICITAÇÕES] Primeira leitura ignorada: ${snapshot.size} solicitação(ões).`,
-        );
+    (snapshot) => {
+      filaSnapshotsSolicitacoes = filaSnapshotsSolicitacoes
+        .then(async () => {
+          // PRIMEIRA LEITURA: inicializa o estado sem notificações antigas.
+          if (!solicitacoesInicializadas) {
+            const pedidosParaSalvar = new Map();
 
-        const pedidosParaAtualizar = new Map();
-        for (const documento of snapshot.docs) {
-          const pedidoRef = obterPedidoDaSolicitacao(documento.ref);
-          if (pedidoRef) pedidosParaAtualizar.set(pedidoRef.path, pedidoRef);
-        }
-        for (const pedidoRef of pedidosParaAtualizar.values()) {
-          await atualizarContadorSolicitacoes(db, pedidoRef);
-        }
+            estadoSolicitacoes.clear();
+            contadoresSolicitacoes.clear();
 
-        await processarPropostasExpiradas(db);
-        return;
-      }
+            for (const documento of snapshot.docs) {
+              const dados = documento.data() || {};
+              const pedidoRef = obterPedidoDaSolicitacao(documento.ref);
 
-      for (const change of snapshot.docChanges()) {
-        try {
-          const dados = change.doc.data() || {};
+              if (!pedidoRef) continue;
 
-          if (change.type === "added") {
-            await processarSolicitacaoAdicionada(db, change.doc.ref);
-            continue;
+              estadoSolicitacoes.set(documento.ref.path, dados.status || null);
+
+              const caminhoPedido = pedidoRef.path;
+
+              if (!contadoresSolicitacoes.has(caminhoPedido)) {
+                contadoresSolicitacoes.set(caminhoPedido, 0);
+              }
+
+              if (statusContaComoPendente(dados.status)) {
+                contadoresSolicitacoes.set(
+                  caminhoPedido,
+                  contadoresSolicitacoes.get(caminhoPedido) + 1,
+                );
+              }
+
+              pedidosParaSalvar.set(caminhoPedido, pedidoRef);
+            }
+
+            solicitacoesInicializadas = true;
+
+            // Persiste somente os contadores iniciais calculados.
+            await Promise.all(
+              Array.from(pedidosParaSalvar.entries()).map(
+                async ([caminhoPedido, pedidoRef]) => {
+                  const pendentes =
+                    contadoresSolicitacoes.get(caminhoPedido) || 0;
+
+                  await salvarContadorSolicitacoes(pedidoRef, pendentes, true);
+                },
+              ),
+            );
+
+            console.log(
+              `[SOLICITAÇÕES] Estado inicializado: ${snapshot.size} solicitação(ões).`,
+            );
+
+            // Recupera expirações sem gerar notificações antigas.
+            await processarPropostasExpiradas(db);
+
+            return;
           }
 
-          if (change.type !== "modified") continue;
+          const pedidosParaSalvar = new Map();
 
-          const antes = change.doc._previousData || null;
+          for (const change of snapshot.docChanges()) {
+            try {
+              const solicitacaoRef = change.doc.ref;
+              const caminhoSolicitacao = solicitacaoRef.path;
+              const pedidoRef = obterPedidoDaSolicitacao(solicitacaoRef);
 
-          if (
-            dados.status === STATUS_PROPOSTA &&
-            dados.origem === "ADMIN" &&
-            !dados.enviadaEm
-          ) {
-            await processarNovaProposta(db, change.doc.ref);
-            continue;
+              if (!pedidoRef) continue;
+
+              const caminhoPedido = pedidoRef.path;
+
+              const statusAnterior =
+                estadoSolicitacoes.get(caminhoSolicitacao) || null;
+
+              const dados =
+                change.type === "removed" ? {} : change.doc.data() || {};
+
+              const statusAtual =
+                change.type === "removed" ? null : dados.status || null;
+
+              const eraPendente = statusContaComoPendente(statusAnterior);
+
+              const agoraPendente = statusContaComoPendente(statusAtual);
+
+              // Atualiza o estado conhecido da solicitação.
+              if (change.type === "removed") {
+                estadoSolicitacoes.delete(caminhoSolicitacao);
+              } else {
+                estadoSolicitacoes.set(caminhoSolicitacao, statusAtual);
+              }
+
+              // Calcula somente a diferença efetiva do contador.
+              const diferenca = Number(agoraPendente) - Number(eraPendente);
+
+              if (diferenca !== 0) {
+                const contadorAtual =
+                  contadoresSolicitacoes.get(caminhoPedido) || 0;
+
+                const novoContador = Math.max(0, contadorAtual + diferenca);
+
+                contadoresSolicitacoes.set(caminhoPedido, novoContador);
+
+                pedidosParaSalvar.set(caminhoPedido, pedidoRef);
+              }
+
+              if (change.type === "added") {
+                await processarSolicitacaoAdicionada(db, solicitacaoRef, dados);
+
+                continue;
+              }
+
+              if (change.type !== "modified") continue;
+
+              if (
+                dados.status === STATUS_PROPOSTA &&
+                dados.origem === "ADMIN" &&
+                !dados.enviadaEm
+              ) {
+                await processarNovaProposta(db, solicitacaoRef);
+
+                continue;
+              }
+
+              if (
+                dados.tipo === "CANCELAMENTO" &&
+                dados.origem === "ADMIN" &&
+                [STATUS_ACEITA, STATUS_RECUSADA].includes(dados.status)
+              ) {
+                await processarRespostaCancelamento(db, solicitacaoRef);
+
+                continue;
+              }
+
+              if (
+                dados.tipo !== "CANCELAMENTO" &&
+                dados.status === STATUS_PROPOSTA &&
+                ["ACEITA", "RECUSADA"].includes(dados.respostaCliente)
+              ) {
+                await processarRespostaCliente(db, solicitacaoRef);
+              }
+            } catch (erro) {
+              console.error(
+                "[SOLICITAÇÕES] Erro ao processar alteração:",
+                erro,
+              );
+            }
           }
 
-          if (
-            dados.tipo === "CANCELAMENTO" &&
-            dados.origem === "ADMIN" &&
-            [STATUS_ACEITA, STATUS_RECUSADA].includes(dados.status)
-          ) {
-            await processarRespostaCancelamento(db, change.doc.ref);
-            continue;
-          }
+          // Uma gravação por pedido alterado, nunca por solicitação.
+          await Promise.all(
+            Array.from(pedidosParaSalvar.entries()).map(
+              async ([caminhoPedido, pedidoRef]) => {
+                const pendentes =
+                  contadoresSolicitacoes.get(caminhoPedido) || 0;
 
-          if (
-            dados.tipo !== "CANCELAMENTO" &&
-            dados.status === STATUS_PROPOSTA &&
-            ["ACEITA", "RECUSADA"].includes(dados.respostaCliente)
-          ) {
-            await processarRespostaCliente(db, change.doc.ref);
-          }
-        } catch (erro) {
-          console.error("[SOLICITAÇÕES] Erro ao processar alteração:", erro);
-        }
-      }
+                await salvarContadorSolicitacoes(pedidoRef, pendentes);
+              },
+            ),
+          );
+        })
+        .catch((erro) => {
+          console.error("[SOLICITAÇÕES] Erro na fila de snapshots:", erro);
+        });
     },
     (erro) => {
       console.error("[SOLICITAÇÕES] Erro no listener:", erro);
     },
   );
 
-  timerSolicitacoes = setInterval(() => {
-    processarPropostasExpiradas(db).catch((erro) =>
-      console.error("[SOLICITAÇÕES] Erro no timer:", erro),
-    );
-  }, 15000);
+  if (!timerSolicitacoes) {
+    timerSolicitacoes = setInterval(() => {
+      processarPropostasExpiradas(db);
+    }, INTERVALO_PROPOSTAS_EXPIRACAO_MS);
+  }
 }
 
 /* ==========================================================
